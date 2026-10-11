@@ -1,0 +1,21 @@
+# secrets
+.env
+
+# environments / caches
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# downloaded public datasets (re-downloaded automatically on first run)
+data/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# cache/ (raw model responses, a few hundred KB per 200-item run) and
+# results/ are committed on purpose so collaborators can rebuild reports
+# without re-calling APIs. Ignore them here if they grow large.

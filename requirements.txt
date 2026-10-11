@@ -1,0 +1,8 @@
+# Python 3.11+ (developed on 3.13). Direct dependencies only.
+numpy==2.5.4
+matplotlib==3.11.2
+python-dotenv==1.2.4
+google-genai==2.29.0
+openai==3.28.0
+anthropic==1.13.0
+pytest==9.1.1

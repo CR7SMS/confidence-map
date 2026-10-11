@@ -1,0 +1,171 @@
+{
+  "meta": {
+    "run_id": "banking77__verbalized_numeric__gemini-flash-lite-latest__v1__n200_seed0",
+    "task": "banking77",
+    "agent_type": "classifier",
+    "method": "verbalized_numeric",
+    "model": "gemini-flash-lite-latest",
+    "prompt_version": "v1",
+    "seed": 0,
+    "n_requested": 200,
+    "complete": true,
+    "temperature": 0.0,
+    "generated_at": "2026-10-11T17:35:02+00:00"
+  },
+  "metrics": {
+    "n": 200,
+    "n_with_confidence": 200,
+    "n_missing_confidence": 0,
+    "n_parse_failures": 0,
+    "n_invalid_answer": 0,
+    "accuracy": 0.72,
+    "accuracy_on_scored": 0.72,
+    "auroc": 0.7198040674603174,
+    "auroc_note": null,
+    "brier": 0.25113299999999994,
+    "ece": 0.25160000000000005,
+    "mean_confidence": 0.9716,
+    "share_conf_ge_90": 0.98,
+    "n_distinct_confidences": 7,
+    "confidence_histogram": {
+      "0.5": 1,
+      "0.75": 1,
+      "0.85": 2,
+      "0.9": 8,
+      "0.95": 75,
+      "0.98": 4,
+      "1": 109
+    },
+    "buckets_uniform": [
+      {
+        "bucket": 5,
+        "lo": 0.5,
+        "hi": 0.6,
+        "n": 1,
+        "mean_conf": 0.5,
+        "accuracy": 0.0
+      },
+      {
+        "bucket": 7,
+        "lo": 0.7,
+        "hi": 0.8,
+        "n": 1,
+        "mean_conf": 0.75,
+        "accuracy": 0.0
+      },
+      {
+        "bucket": 8,
+        "lo": 0.8,
+        "hi": 0.9,
+        "n": 2,
+        "mean_conf": 0.85,
+        "accuracy": 0.0
+      },
+      {
+        "bucket": 9,
+        "lo": 0.9,
+        "hi": 1.0,
+        "n": 196,
+        "mean_conf": 0.9763775510204082,
+        "accuracy": 0.7346938775510204
+      }
+    ],
+    "buckets_uniform_monotonicity": {
+      "monotonic": true,
+      "n_inversions": 0,
+      "n_buckets": 4
+    },
+    "buckets_quantile": [
+      {
+        "bucket": 0,
+        "lo": 0.5,
+        "hi": 0.95,
+        "n": 87,
+        "mean_conf": 0.9356321839080463,
+        "accuracy": 0.5402298850574713
+      },
+      {
+        "bucket": 1,
+        "lo": 0.98,
+        "hi": 1.0,
+        "n": 113,
+        "mean_conf": 0.9992920353982301,
+        "accuracy": 0.8584070796460177
+      }
+    ],
+    "buckets_quantile_monotonicity": {
+      "monotonic": true,
+      "n_inversions": 0,
+      "n_buckets": 2
+    },
+    "coverage_at_precision": [
+      {
+        "target_precision": 0.95,
+        "coverage": 0.0,
+        "threshold": null,
+        "precision": null,
+        "n_approved": 0
+      },
+      {
+        "target_precision": 0.9,
+        "coverage": 0.0,
+        "threshold": null,
+        "precision": null,
+        "n_approved": 0
+      }
+    ],
+    "risk_coverage_curve": [
+      {
+        "threshold": 1.0,
+        "coverage": 0.545,
+        "precision": 0.8532110091743119,
+        "n_approved": 109
+      },
+      {
+        "threshold": 0.98,
+        "coverage": 0.565,
+        "precision": 0.8584070796460177,
+        "n_approved": 113
+      },
+      {
+        "threshold": 0.95,
+        "coverage": 0.94,
+        "precision": 0.7606382978723404,
+        "n_approved": 188
+      },
+      {
+        "threshold": 0.9,
+        "coverage": 0.98,
+        "precision": 0.7346938775510204,
+        "n_approved": 196
+      },
+      {
+        "threshold": 0.85,
+        "coverage": 0.99,
+        "precision": 0.7272727272727273,
+        "n_approved": 198
+      },
+      {
+        "threshold": 0.75,
+        "coverage": 0.995,
+        "precision": 0.7236180904522613,
+        "n_approved": 199
+      },
+      {
+        "threshold": 0.5,
+        "coverage": 1.0,
+        "precision": 0.72,
+        "n_approved": 200
+      }
+    ],
+    "cost": {
+      "avg_calls": 1.0,
+      "avg_input_tokens": 736.025,
+      "avg_output_tokens": 18.585,
+      "avg_reasoning_tokens": 0.0,
+      "avg_latency_s": 1.8909249999999997,
+      "total_input_tokens": 147205,
+      "total_output_tokens": 3717
+    }
+  }
+}
