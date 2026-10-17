@@ -25,6 +25,7 @@ class MethodResult:
     parse_ok: bool = True  # answer AND confidence parsed cleanly
     parse_errors: list[str] = field(default_factory=list)
     raw_answer: Any = None  # answer exactly as the model gave it
+    extra: dict[str, Any] = field(default_factory=dict)  # method-specific details, stored in the record
 
 
 class ConfidenceMethod(ABC):
@@ -32,10 +33,43 @@ class ConfidenceMethod(ABC):
     # Bump whenever the prompt or parsing changes: it is part of the cache key,
     # so old cached results are not silently mixed with new ones.
     prompt_version: str = "v1"
+    # If set, run.py loads this method's cached records for the same
+    # (task variant, model) and passes them to prepare() (e.g. P(True)
+    # re-uses the verbalized_numeric answers instead of re-asking).
+    reuses_answers_from: str | None = None
+    # Models this method needs a feature for (checked before running).
+    needs_logprobs: bool = False
+
+    def __init__(self, **opts):
+        if opts:
+            raise TypeError(f"{self.name} takes no options, got {sorted(opts)}")
+
+    def prepare(self, prior_records: dict[str, dict]) -> None:
+        """Receives {item_id: cached record} of `reuses_answers_from`."""
 
     @abstractmethod
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
         ...
+
+
+def parse_label_only(text: str, task: Task) -> tuple[Any, list[str]]:
+    """Parse {"<answer_field>": "..."} (JSON, with a regex fallback).
+    Returns (raw_answer, errors)."""
+    obj = extract_json_object(text)
+    if obj is not None and task.answer_field in obj:
+        return obj.get(task.answer_field), []
+    m = re.search(rf'"{task.answer_field}"\s*:\s*"([^"]+)"', text)
+    if m:
+        return m.group(1), ["no JSON object found"]
+    return None, ["answer missing"]
+
+
+def answer_errors(raw_answer: Any, answer: Any) -> list[str]:
+    if raw_answer is None:
+        return ["answer missing"]
+    if answer is None:
+        return [f"answer not a valid option: {str(raw_answer)[:80]!r}"]
+    return []
 
 
 def sum_usage(gens) -> dict[str, Any]:

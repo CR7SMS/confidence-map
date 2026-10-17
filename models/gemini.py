@@ -10,8 +10,11 @@ from .base import Generation, ModelClient, classify_error
 
 class GeminiClient(ModelClient):
     provider = "gemini"
-    # The Gemini API exposes logprobs (response_logprobs / logprobs config) for
-    # some models only; not wired up yet. TODO when adding the logprobs method.
+    # The Gemini API has response_logprobs/logprobs config, but checked
+    # 2026-10-11: gemini-flash-lite-latest (gemini-3.5-flash-lite) answers
+    # 400 "Logprobs is not enabled for this model", and also rejects
+    # candidate_count > 1 ("Multiple candidates is not enabled"). So no
+    # logprobs and no multi-sample requests for this model.
     supports_logprobs = False
     supports_json_mode = True
 
@@ -19,10 +22,11 @@ class GeminiClient(ModelClient):
         super().__init__(model, **kw)
         self.client = genai.Client()
 
-    def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool) -> Generation:
+    def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool,
+                       temperature: float | None) -> Generation:
         cfg: dict = {"max_output_tokens": self.max_output_tokens}
-        if self.temperature is not None:
-            cfg["temperature"] = self.temperature
+        if temperature is not None:
+            cfg["temperature"] = temperature
         if json_mode:
             cfg["response_mime_type"] = "application/json"
         try:

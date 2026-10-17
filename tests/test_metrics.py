@@ -1,8 +1,8 @@
 import math
 
-import metrics as M
-from methods.verbalized_numeric import parse_confidence
+from harness import metrics as M
 from methods.base import extract_json_object
+from methods.verbalized_numeric import parse_confidence
 
 
 def test_accuracy_and_brier():

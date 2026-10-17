@@ -1,12 +1,14 @@
 """Run one cell of the matrix: (task, confidence method, model) on n items.
 
-    python run.py --task banking77 --method verbalized_numeric \
+    python -m harness.run --task banking77 --method verbalized_numeric \
         --model gemini-flash-lite-latest --n 200 --seed 0
 
 Every finished item is appended to cache/<task>__<method>__<model>.jsonl,
 keyed by (task, method, model, item_id, prompt_version). Rerunning the same
 command skips finished items, so a run interrupted by a quota limit resumes
-where it stopped. Results go to results/<run_id>/.
+where it stopped. Results are upserted (by run_id) into
+results/predictions.parquet and results/runs.csv (harness/store.py);
+--report also renders report.md + plots to results/_scratch/<run_id>/.
 """
 
 from __future__ import annotations
@@ -20,15 +22,14 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-import metrics
+from harness import metrics, pricing, store
+from harness.report import render_run
 from methods import METHODS, get_method
 from models import QuotaExhausted, get_client
-from report import write_report
 from tasks import TASKS, get_task
 
-ROOT = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / "cache"
-RESULTS_DIR = ROOT / "results"
 MAX_CONSECUTIVE_ERRORS = 5
 
 
@@ -53,6 +54,18 @@ def load_cache(path: Path) -> dict[str, dict]:
 
 
 INVALID_ANSWER_PREFIX = "answer not a valid option"
+
+
+def metrics_fmt(v) -> str:
+    return "n/a" if v is None else f"{v:.3f}"
+
+
+def method_prompt_probe(method, task, item) -> str:
+    """The method's (first) prompt for one item, for cost estimates only."""
+    for attr in ("build_prompt", "answer_prompt"):
+        if hasattr(method, attr):
+            return getattr(method, attr)(item, task)
+    return task.build_prompt(item)
 
 
 def regrade(rec: dict, task, item) -> dict:
@@ -80,21 +93,62 @@ def parse_args(argv=None):
     p.add_argument("--max-output-tokens", type=int, default=1024)
     p.add_argument("--rpm", type=float, default=None,
                    help="client-side requests/minute cap (default: 14 for gemini, none otherwise)")
-    p.add_argument("--report-only", action="store_true", help="no API calls; rebuild report from cache")
+    p.add_argument("--report-only", action="store_true", help="no API calls; rebuild the run's rows from cache")
+    p.add_argument("--report", action="store_true",
+                   help="also render report.md + plots to results/_scratch/<run_id>/ (see harness.report)")
+    p.add_argument("--k", type=int, default=None,
+                   help="intent tasks: number of labels (label-subsampled variant); default = all labels")
+    p.add_argument("--subset", type=int, default=0, help="intent tasks: which random label subset of size k")
+    p.add_argument("--selection", default="random", choices=["random", "easy", "hard"],
+                   help="intent tasks with --k: random label subset (Matrix 2) or a frozen easy/hard "
+                        "subset from tasks/label_sets/<task>.json (Matrix 3, see analysis/label_sets.py)")
+    p.add_argument("--samples", type=int, default=5, help="self_consistency: samples per item")
+    p.add_argument("--sample-temperature", type=float, default=1.0, help="self_consistency: sampling temperature")
+    p.add_argument("--budget-usd", type=float, default=5.0,
+                   help="stop before paid spend over ALL cached runs (pricing.py) exceeds this")
     return p.parse_args(argv)
+
+
+def build(a):
+    task_opts = {} if a.k is None and a.subset == 0 else {"k": a.k, "subset": a.subset}
+    if a.selection != "random":
+        task_opts["selection"] = a.selection
+    task = get_task(a.task, **task_opts)
+    method_opts = ({"n_samples": a.samples, "temperature": a.sample_temperature}
+                   if a.method == "self_consistency" else {})
+    return task, get_method(a.method, **method_opts), method_opts
 
 
 def main(argv=None) -> int:
     load_dotenv(ROOT / ".env")
     a = parse_args(argv)
-    task, method = get_task(a.task), get_method(a.method)
+    task, method, method_opts = build(a)
     items = task.load_items(a.n, a.seed)
-    run_id = safe(f"{a.task}__{a.method}__{a.model}__{method.prompt_version}__n{a.n}_seed{a.seed}")
+    tv = task.variant  # e.g. "banking77" or "banking77-k5-s0"
+    run_id = safe(f"{tv}__{a.method}__{a.model}__{method.prompt_version}__n{a.n}_seed{a.seed}")
+    # one cache file per (base task, method, model); keys carry the variant
     cache_path = CACHE_DIR / f"{safe(a.task)}__{safe(a.method)}__{safe(a.model)}.jsonl"
     cache = load_cache(cache_path)
-    key = lambda it: cache_key(a.task, a.method, a.model, it.id, method.prompt_version)  # noqa: E731
+    key = lambda it: cache_key(tv, a.method, a.model, it.id, method.prompt_version)  # noqa: E731
     todo = [it for it in items if key(it) not in cache]
     print(f"[{run_id}] {len(items)} items, {len(items) - len(todo)} cached, {len(todo)} to run")
+
+    if method.reuses_answers_from:
+        src = get_method(method.reuses_answers_from)
+        src_cache = load_cache(CACHE_DIR / f"{safe(a.task)}__{safe(src.name)}__{safe(a.model)}.jsonl")
+        prior = {it.id: src_cache[k] for it in items
+                 if (k := cache_key(tv, src.name, a.model, it.id, src.prompt_version)) in src_cache}
+        method.prepare(prior)
+        print(f"  re-using {len(prior)}/{len(items)} cached answers from {src.name}")
+
+    price = pricing.price_for(a.model)
+    spent = pricing.total_paid_spend(CACHE_DIR)
+    if todo and not a.report_only and price and any(price):
+        n_calls = len(todo) * (method_opts.get("n_samples") or (2 if method.reuses_answers_from else 1))
+        est_in = n_calls * len(method_prompt_probe(method, task, items[0])) / 3.5  # ~chars per token
+        est = (est_in * price[0] + n_calls * 30 * price[1]) / 1e6
+        print(f"  paid model: estimated cost of this run ~${est:.3f} ({n_calls} calls); "
+              f"spent so far over all cached runs ${spent:.3f}; budget ${a.budget_usd:.2f}")
 
     stopped_reason = None
     n_errors = 0
@@ -102,14 +156,21 @@ def main(argv=None) -> int:
         rpm = a.rpm if a.rpm is not None else (14 if a.model.startswith("gemini") else 0)
         client = get_client(a.model, temperature=a.temperature, max_output_tokens=a.max_output_tokens,
                             min_interval_s=(60 / rpm if rpm else 0.0))
+        if method.needs_logprobs and not client.supports_logprobs:
+            print(f"ERROR: {a.method} needs token logprobs, which {a.model} does not expose. "
+                  "Use e.g. --model gpt-4.1-mini (see methods/token_logprobs.py).")
+            return 1
         CACHE_DIR.mkdir(exist_ok=True)
         consecutive = 0
         with cache_path.open("a", encoding="utf-8") as f:
             for i, it in enumerate(todo, 1):
+                if spent >= a.budget_usd:
+                    stopped_reason = f"paid-spend budget reached (${spent:.3f} >= ${a.budget_usd:.2f})"
+                    break
                 try:
                     r = method.run(it, task, client)
                 except QuotaExhausted as e:
-                    stopped_reason = f"quota/rate limit: {str(e)[:300]}"
+                    stopped_reason = f"quota/rate limit: {str(e)[:2000]}"
                     break
                 except Exception as e:  # noqa: BLE001 - log, skip, keep going
                     n_errors += 1
@@ -121,16 +182,17 @@ def main(argv=None) -> int:
                     continue
                 consecutive = 0
                 rec = {
-                    "key": key(it), "task": a.task, "method": a.method, "model": a.model,
+                    "key": key(it), "task": a.task, "task_variant": tv, "method": a.method, "model": a.model,
                     "item_id": it.id, "prompt_version": method.prompt_version,
                     "input": it.input, "gold": it.gold,
                     "answer": r.answer, "raw_answer": r.raw_answer, "confidence": r.confidence,
                     "correct": task.grade(r.answer, it),
                     "parse_ok": r.parse_ok, "parse_errors": r.parse_errors,
-                    "raw": r.raw, "usage": r.usage,
+                    "raw": r.raw, "usage": r.usage, "extra": r.extra,
                     "client": client.describe(),
                     "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 }
+                spent += pricing.usage_cost(a.model, r.usage) or 0.0
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 f.flush()
                 cache[rec["key"]] = rec
@@ -145,30 +207,32 @@ def main(argv=None) -> int:
         print("No finished items yet; nothing to report.")
     else:
         m = metrics.compute_all(records)
+        run_usd = [pricing.usage_cost(a.model, r["usage"]) for r in records]
         meta = {
             "run_id": run_id, "task": a.task, "agent_type": task.agent_type, "method": a.method,
             "model": a.model, "prompt_version": method.prompt_version, "seed": a.seed,
             "n_requested": len(items), "complete": complete, "temperature": a.temperature,
+            "method_options": method_opts, **task.task_meta(),
+            "model_versions": sorted({str(r["usage"].get("model_version")) for r in records}),
+            "usd": None if any(u is None for u in run_usd) else round(sum(run_usd), 4),
             "generated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         }
-        run_dir = RESULTS_DIR / run_id
-        run_dir.mkdir(parents=True, exist_ok=True)
-        with (run_dir / "predictions.jsonl").open("w", encoding="utf-8") as f:
-            for rec in records:
-                f.write(json.dumps(rec, ensure_ascii=False) + "\n")
-        (run_dir / "metrics.json").write_text(json.dumps({"meta": meta, "metrics": m}, indent=2), encoding="utf-8")
-        write_report(run_dir, m, meta)
+        store.save_run(meta, m, records)
         cov95 = m["coverage_at_precision"][0]
         print(f"\n[{run_id}] {len(records)}/{len(items)} items | acc={m['accuracy']:.3f} "
               f"auroc={m['auroc'] if m['auroc'] is None else round(m['auroc'], 3)} "
-              f"ece={m['ece']:.3f} brier={m['brier']:.3f} cov@95={cov95['coverage']:.3f} "
-              f"parse_fail={m['n_parse_failures']}")
-        print(f"Report: {run_dir / 'report.md'}")
+              f"ece={metrics_fmt(m['ece'])} brier={metrics_fmt(m['brier'])} cov@95={cov95['coverage']:.3f} "
+              f"parse_fail={m['n_parse_failures']} invalid={m['n_invalid_answer']}")
+        print(f"Saved to {store.RESULTS_DIR / store.PREDICTIONS} and {store.RESULTS_DIR / store.RUNS}")
+        if a.report:
+            print(f"Report: {render_run(run_id) / 'report.md'}")
+        else:
+            print(f"Report: python -m harness.report {run_id}")
 
     if n_errors:
         print(f"{n_errors} item(s) errored and were not cached; rerun to retry them.")
     if not complete:
-        cmd = " ".join(["python", "run.py"] + (argv if argv is not None else sys.argv[1:]))
+        cmd = " ".join(["python", "-m", "harness.run"] + (argv if argv is not None else sys.argv[1:]))
         print(f"\nINCOMPLETE: {len(records)}/{len(items)} items done."
               + (f" Stopped: {stopped_reason}" if stopped_reason else ""))
         print(f"Resume with:\n  {cmd}")

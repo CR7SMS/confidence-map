@@ -21,14 +21,15 @@ class AnthropicClient(ModelClient):
         super().__init__(model, **kw)
         self.client = anthropic.Anthropic()
 
-    def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool) -> Generation:
+    def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool,
+                       temperature: float | None) -> Generation:
         kw: dict = {
             "model": self.model,
             "max_tokens": self.max_output_tokens,
             "messages": [{"role": "user", "content": prompt}],
         }
-        if self.temperature is not None:
-            kw["temperature"] = self.temperature
+        if temperature is not None:
+            kw["temperature"] = temperature
         try:
             resp = self.client.messages.create(**kw)
         except Exception as e:  # noqa: BLE001

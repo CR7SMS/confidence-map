@@ -23,14 +23,15 @@ class OpenAIClient(ModelClient):
         self.supports_logprobs = not _is_reasoning_model(model)
         self.client = OpenAI()
 
-    def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool) -> Generation:
+    def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool,
+                       temperature: float | None) -> Generation:
         kw: dict = {"model": self.model, "messages": [{"role": "user", "content": prompt}]}
         if _is_reasoning_model(self.model):
             kw["max_completion_tokens"] = self.max_output_tokens
         else:
             kw["max_tokens"] = self.max_output_tokens
-            if self.temperature is not None:
-                kw["temperature"] = self.temperature
+            if temperature is not None:
+                kw["temperature"] = temperature
         if json_mode:
             kw["response_format"] = {"type": "json_object"}
         if logprobs:

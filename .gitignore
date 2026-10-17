@@ -16,6 +16,11 @@ Thumbs.db
 .vscode/
 .idea/
 
-# cache/ (raw model responses, a few hundred KB per 200-item run) and
-# results/ are committed on purpose so collaborators can rebuild reports
-# without re-calling APIs. Ignore them here if they grow large.
+# per-run reports rendered on demand (python -m harness.report <run_id>)
+results/_scratch/
+results/*.tmp
+
+# cache/ (raw model responses, a few hundred KB per 200-item run), results/
+# (predictions.parquet + runs.csv) and paper/ are committed on purpose so
+# collaborators can rebuild everything without re-calling APIs. Ignore them
+# here if they grow large.

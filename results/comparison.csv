@@ -1,3 +1,0 @@
-agent_type,task,method,model,prompt_version,n,complete,accuracy,auroc,ece,brier,mean_confidence,cov_at_p95,thr_at_p95,cov_at_p90,thr_at_p90,quantile_monotonic,parse_failures,avg_calls,avg_in_tokens,avg_out_tokens,avg_latency_s,run_id
-classifier,banking77,verbalized_numeric,gemini-flash-lite-latest,v1,20,True,0.8,0.546875,0.17899999999999983,0.19102,0.9789999999999999,0.0,,0.0,,True,0,1.0,733.95,17.95,0.6276999999999999,banking77__verbalized_numeric__gemini-flash-lite-latest__v1__n20_seed0
-classifier,banking77,verbalized_numeric,gemini-flash-lite-latest,v1,200,True,0.72,0.7198040674603174,0.25160000000000005,0.25113299999999994,0.9716,0.0,,0.0,,True,0,1.0,736.025,18.585,1.8909249999999997,banking77__verbalized_numeric__gemini-flash-lite-latest__v1__n200_seed0

@@ -21,6 +21,16 @@ class Task(ABC):
     agent_type: str = "unspecified"  # row of the matrix, e.g. "classifier"
     answer_field: str = "answer"  # JSON key the method asks the model to fill
 
+    @property
+    def variant(self) -> str:
+        """Name used in cache keys and run ids (tasks with options, e.g. label
+        subsets, return a distinct name per option setting)."""
+        return self.name
+
+    def task_meta(self) -> dict[str, Any]:
+        """Extra run metadata (e.g. k, subset id, label list)."""
+        return {"variant": self.variant}
+
     @abstractmethod
     def all_items(self) -> list[Item]:
         """Every evaluation item, in a fixed canonical order."""

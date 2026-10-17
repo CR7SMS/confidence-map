@@ -59,12 +59,17 @@ class ModelClient(ABC):
         self._last_call = 0.0
 
     @abstractmethod
-    def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool) -> Generation:
+    def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool,
+                       temperature: float | None) -> Generation:
         ...
 
-    def generate(self, prompt: str, json_mode: bool = False, logprobs: bool = False) -> Generation:
+    def generate(self, prompt: str, json_mode: bool = False, logprobs: bool = False,
+                 temperature: float | None = None) -> Generation:
+        """One model call. `temperature` overrides the client default for this
+        call only (used by sampling methods such as self-consistency)."""
         if logprobs and not self.supports_logprobs:
             raise NotImplementedError(f"{self.provider} client does not expose logprobs")
+        temp = self.temperature if temperature is None else temperature
         last: Exception | None = None
         for attempt in range(self.max_retries):
             wait = self.min_interval_s - (time.monotonic() - self._last_call)
@@ -73,7 +78,7 @@ class ModelClient(ABC):
             self._last_call = time.monotonic()
             try:
                 t0 = time.perf_counter()
-                gen = self._generate_once(prompt, json_mode, logprobs)
+                gen = self._generate_once(prompt, json_mode, logprobs, temp)
                 gen.latency_s = round(time.perf_counter() - t0, 3)
                 gen.model = gen.model or self.model
                 return gen
@@ -106,8 +111,13 @@ def classify_error(e: Exception) -> Exception:
     if is_429:
         daily = any(s in low for s in ("perday", "per_day", "per day", "insufficient_quota"))
         if daily:
-            return QuotaExhausted(msg[:500])
+            return QuotaExhausted(msg[:2000])
         return TransientError(msg[:500])
     if any(s in low for s in ("503", "500", "502", "504", "unavailable", "overloaded", "timeout", "timed out", "connection")):
         return TransientError(msg[:500])
+    # A bare "Error code: 403" with no error body (seen sporadically from the
+    # OpenAI API, succeeds on retry) is treated as transient; a 403 with a
+    # message (e.g. "not allowed to request logprobs") is a real error.
+    if msg.strip().lower() == "error code: 403":
+        return TransientError(msg)
     return e

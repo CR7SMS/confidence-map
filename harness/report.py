@@ -1,7 +1,15 @@
-"""Write report.md and plots for one run directory."""
+"""Render report.md and plots for runs, on demand, from results/runs.csv into
+the gitignored scratch folder results/_scratch/<run_id>/.
+
+    python -m harness.report <run_id> [<run_id> ...]
+    python -m harness.report --match k10-hard      # every run_id containing the text
+    python -m harness.report --all
+"""
 
 from __future__ import annotations
 
+import argparse
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -9,6 +17,8 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+
+from harness import store  # noqa: E402
 
 INK = "#0b0b0b"
 INK_2 = "#52514e"
@@ -107,8 +117,36 @@ def _bucket_md(rows: list[dict], mono: dict) -> str:
     return "\n".join(lines)
 
 
+def _by_value_md(rows) -> str:
+    if not rows:
+        return "(more than 12 distinct confidence values; see the bucket tables)"
+    lines = ["| confidence value | n | accuracy |", "|---|---|---|"]
+    lines += [f"| {r['confidence']:g} | {r['n']} | {r['accuracy']:.3f} |" for r in rows]
+    return "\n".join(lines)
+
+
+def _calibrated_md(m: dict) -> str:
+    cal = m.get("calibrated") or {}
+    lines = ["| | ECE | Brier | AUROC | mean conf | cov @ p>=95% | cov @ p>=90% |", "|---|---|---|---|---|---|---|"]
+    cov = {c["target_precision"]: c["coverage"] for c in m["coverage_at_precision"]}
+    lines.append(f"| raw | {_fmt(m['ece'])} | {_fmt(m['brier'])} | {_fmt(m['auroc'])} | "
+                 f"{_fmt(m['mean_confidence'], pct=True)} | {_fmt(cov.get(0.95), pct=True)} | {_fmt(cov.get(0.9), pct=True)} |")
+    for kind in ("platt", "isotonic"):
+        d = cal.get(kind)
+        if not d:
+            continue
+        if "note" in d:
+            lines.append(f"| {kind} | {d['note']} | | | | | |")
+            continue
+        cc = {c["target_precision"]: c["coverage"] for c in d["coverage_at_precision"]}
+        lines.append(f"| {kind} | {_fmt(d['ece'])} | {_fmt(d['brier'])} | {_fmt(d['auroc'])} | "
+                     f"{_fmt(d['mean_confidence'], pct=True)} | {_fmt(cc.get(0.95), pct=True)} | {_fmt(cc.get(0.9), pct=True)} |")
+    return "\n".join(lines)
+
+
 def write_report(run_dir: Path, m: dict, meta: dict) -> None:
-    title = f"{meta['task']} / {meta['method']} / {meta['model']}"
+    variant = meta.get("variant") or meta["task"]
+    title = f"{variant} / {meta['method']} / {meta['model']}"
     plot_reliability(m, run_dir / "reliability.png", title)
     plot_risk_coverage(m, run_dir / "risk_coverage.png", title)
     cost = m["cost"]
@@ -127,6 +165,7 @@ def write_report(run_dir: Path, m: dict, meta: dict) -> None:
 Run `{meta['run_id']}` — status: **{status}**
 
 Prompt version `{meta['prompt_version']}`, seed {meta['seed']}, temperature {meta['temperature']}, generated {meta['generated_at']}.
+Labels in prompt: k = {meta.get('k', 'n/a')}{' (random label subset ' + str(meta.get('subset_id')) + ')' if meta.get('label_subsampled') else ''}. Model versions: {', '.join(meta.get('model_versions', [])) or 'n/a'}. Method options: {meta.get('method_options') or 'none'}. API cost: {'n/a' if meta.get('usd') is None else '$' + format(meta['usd'], '.4f')}.
 
 ## Metrics
 
@@ -143,11 +182,20 @@ Prompt version `{meta['prompt_version']}`, seed {meta['seed']}, temperature {met
 | coverage @ precision >= 95% | {cov_cell(0.95)} |
 | coverage @ precision >= 90% | {cov_cell(0.90)} |
 | parse failures / invalid answers / missing conf | {m['n_parse_failures']} / {m['n_invalid_answer']} / {m['n_missing_confidence']} |
-| avg calls per item | {_fmt(cost['avg_calls'], nd=1)} |
+| invalid-label rate | {_fmt(m.get('invalid_rate'), pct=True)} |
+| avg calls per item (new / incl. re-used answer call) | {_fmt(cost['avg_calls'], nd=1)} / {_fmt(cost.get('avg_calls_total'), nd=1)} |
 | avg input / output tokens per item | {_fmt(cost['avg_input_tokens'], nd=0)} / {_fmt(cost['avg_output_tokens'], nd=1)} |
 | avg latency per item (s) | {_fmt(cost['avg_latency_s'], nd=2)} |
 
 Confidence histogram (value: count): `{m['confidence_histogram']}`
+
+## Accuracy per confidence value
+
+{_by_value_md(m.get('accuracy_by_confidence_value'))}
+
+## Post-hoc calibration (2-fold cross-fit, no extra API calls)
+
+{_calibrated_md(m)}
 
 ## Bucket table — equal-width bins (reliability)
 
@@ -164,3 +212,35 @@ Confidence histogram (value: count): `{m['confidence_histogram']}`
 ![risk-coverage](risk_coverage.png)
 """
     (run_dir / "report.md").write_text(md, encoding="utf-8")
+
+
+def render_run(run_id: str, runs: list[dict] | None = None, out_dir: Path | None = None) -> Path:
+    """Write report.md + plots for one run from the results tables; returns the folder."""
+    runs = store.load_runs() if runs is None else runs
+    d = next((r for r in runs if r["meta"]["run_id"] == run_id), None)
+    if d is None:
+        raise KeyError(f"run {run_id!r} not in {store.RESULTS_DIR / store.RUNS}")
+    run_dir = (store.SCRATCH_DIR if out_dir is None else Path(out_dir)) / run_id
+    run_dir.mkdir(parents=True, exist_ok=True)
+    write_report(run_dir, d["metrics"], d["meta"])
+    return run_dir
+
+
+def main(argv=None) -> int:
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("run_ids", nargs="*")
+    p.add_argument("--match", help="render every run whose run_id contains this text")
+    p.add_argument("--all", action="store_true")
+    a = p.parse_args(argv)
+    runs = store.load_runs()
+    ids = [r["meta"]["run_id"] for r in runs]
+    want = (ids if a.all else [i for i in ids if a.match in i] if a.match else []) + a.run_ids
+    if not want:
+        p.error("give run ids, --match or --all")
+    for rid in want:
+        print(render_run(rid, runs) / "report.md")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

@@ -165,9 +165,141 @@ def _mean(vals):
     return float(np.mean(vals)) if vals else None
 
 
+def accuracy_by_confidence_value(conf: Sequence[float], correct: Sequence,
+                                 max_values: int = 12) -> list[dict[str, Any]] | None:
+    """Per distinct confidence value: n and accuracy (e.g. per High/Medium/Low
+    level, or per self-consistency agreement level). None if the score has
+    more than `max_values` distinct values (then the bucket tables apply)."""
+    c, y = _arr(conf, correct)
+    vals = np.unique(np.round(c, 6))
+    if c.size == 0 or vals.size > max_values:
+        return None
+    out = []
+    for v in vals[::-1]:
+        sel = np.isclose(c, v)
+        out.append({"confidence": float(v), "n": int(sel.sum()), "accuracy": float(y[sel].mean())})
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Post-hoc calibration (metrics-time transform, no API calls)
+# ---------------------------------------------------------------------------
+
+def _logit(c: np.ndarray, eps: float = 1e-4) -> np.ndarray:
+    c = np.clip(c, eps, 1 - eps)
+    return np.log(c / (1 - c))
+
+
+def platt_fit(conf: Sequence[float], correct: Sequence, iters: int = 100):
+    """Platt scaling on the logit of the confidence: p = sigmoid(a*logit(c)+b).
+    Uses Platt's smoothed targets ((N+ +1)/(N+ +2), 1/(N- +2)) so a separable
+    or tiny training set cannot blow up, and Newton steps with a tiny ridge.
+    Returns a function conf -> calibrated conf."""
+    c, y = _arr(conf, correct)
+    x = _logit(c)
+    n_pos, n_neg = y.sum(), (1 - y).sum()
+    t = np.where(y == 1, (n_pos + 1) / (n_pos + 2), 1 / (n_neg + 2))
+    X = np.column_stack([x, np.ones_like(x)])
+    w = np.zeros(2)
+    for _ in range(iters):
+        p = 1 / (1 + np.exp(-(X @ w)))
+        g = X.T @ (p - t)
+        H = X.T @ (X * (p * (1 - p))[:, None]) + 1e-6 * np.eye(2)
+        step = np.linalg.solve(H, g)
+        w -= step
+        if np.abs(step).max() < 1e-10:
+            break
+
+    def f(new_conf):
+        z = np.column_stack([_logit(np.asarray(new_conf, dtype=float)), np.ones(len(new_conf))]) @ w
+        return 1 / (1 + np.exp(-z))
+    f.params = {"a": float(w[0]), "b": float(w[1])}
+    return f
+
+
+def isotonic_fit(conf: Sequence[float], correct: Sequence):
+    """Isotonic regression (pool-adjacent-violators) of correctness on
+    confidence. Prediction is a non-decreasing step function: the fitted value
+    at the largest training confidence <= x (the lowest fitted value below the
+    training range). Returns a function conf -> calibrated conf."""
+    c, y = _arr(conf, correct)
+    xs = np.unique(c)
+    # one block per distinct training value: (sum y, weight)
+    sums = [float(y[c == v].sum()) for v in xs]
+    wts = [float((c == v).sum()) for v in xs]
+    blocks = []  # [sum, weight, n_values]
+    for s, w in zip(sums, wts):
+        blocks.append([s, w, 1])
+        while len(blocks) > 1 and blocks[-2][0] / blocks[-2][1] > blocks[-1][0] / blocks[-1][1]:
+            s2, w2, k2 = blocks.pop()
+            blocks[-1][0] += s2
+            blocks[-1][1] += w2
+            blocks[-1][2] += k2
+    fitted = np.concatenate([[b[0] / b[1]] * b[2] for b in blocks])
+
+    def f(new_conf):
+        q = np.asarray(new_conf, dtype=float)
+        idx = np.searchsorted(xs, q, side="right") - 1
+        return fitted[np.clip(idx, 0, len(xs) - 1)]
+    return f
+
+
+def crossfit_calibrate(conf: Sequence[float | None], correct: Sequence, kind: str = "platt",
+                       folds: int = 2, seed: int = 0) -> tuple[list[float | None] | None, str | None]:
+    """K-fold cross-fitted calibration: every item's calibrated confidence
+    comes from a calibrator fitted on the *other* folds, so the calibrated
+    metrics are honest (no item calibrates itself). Items without a
+    confidence stay None. Returns (calibrated list, note)."""
+    fit = {"platt": platt_fit, "isotonic": isotonic_fit}[kind]
+    have = np.array([i for i, v in enumerate(conf) if v is not None])
+    if have.size < 2 * folds:
+        return None, "too few scored items"
+    c = np.array([conf[i] for i in have], dtype=float)
+    y = np.asarray(correct, dtype=float)[have]
+    perm = np.random.default_rng(seed).permutation(have.size)
+    out = np.empty(have.size)
+    for k in range(folds):
+        test = perm[k::folds]
+        train = np.setdiff1d(perm, test)
+        out[test] = fit(c[train], y[train])(c[test])
+    res: list[float | None] = [None] * len(conf)
+    for j, i in enumerate(have):
+        res[i] = float(out[j])
+    return res, None
+
+
+def calibrated_metrics(records: list[dict[str, Any]], kinds: Sequence[str] = ("platt", "isotonic"),
+                       folds: int = 2, seed: int = 0,
+                       precision_targets: Sequence[float] = (0.95, 0.90)) -> dict[str, Any]:
+    """Raw-vs-calibrated comparison for one run (2-fold cross-fit by default).
+    Note: a single monotone map leaves AUROC and coverage@precision unchanged;
+    with cross-fitting two maps are mixed, so they can move a little."""
+    correct = [bool(r["correct"]) for r in records]
+    confs = [r["confidence"] for r in records]
+    out: dict[str, Any] = {"folds": folds, "seed": seed}
+    for kind in kinds:
+        cal, note = crossfit_calibrate(confs, correct, kind, folds, seed)
+        if cal is None:
+            out[kind] = {"note": note}
+            continue
+        have = [i for i, v in enumerate(cal) if v is not None]
+        c = [cal[i] for i in have]
+        y = [correct[i] for i in have]
+        curve = risk_coverage_curve(cal, correct)
+        out[kind] = {
+            "ece": ece(c, y), "brier": brier(c, y), "auroc": auroc(c, y)[0],
+            "mean_confidence": _mean(c),
+            "coverage_at_precision": [coverage_at_precision(curve, t) for t in precision_targets],
+        }
+    return out
+
+
 def cost_summary(usages: list[dict[str, Any]]) -> dict[str, Any]:
     return {
         "avg_calls": _mean([u.get("n_calls") for u in usages]),
+        # calls the method's confidence needs per item, including answer calls
+        # re-used from another method's cache (P(True) re-uses the answer call)
+        "avg_calls_total": _mean([(u.get("n_calls") or 0) + (u.get("n_calls_reused") or 0) for u in usages]),
         "avg_input_tokens": _mean([u.get("input_tokens") for u in usages]),
         "avg_output_tokens": _mean([u.get("output_tokens") for u in usages]),
         "avg_reasoning_tokens": _mean([u.get("reasoning_tokens") for u in usages]),
@@ -197,6 +329,7 @@ def compute_all(records: list[dict[str, Any]], n_bins: int = 10,
         "n_missing_confidence": len(records) - len(have),
         "n_parse_failures": sum(1 for r in records if not r.get("parse_ok", True)),
         "n_invalid_answer": sum(1 for r in records if r.get("answer") is None),
+        "invalid_rate": (sum(1 for r in records if r.get("answer") is None) / len(records)) if records else None,
         "accuracy": accuracy(correct),
         "accuracy_on_scored": accuracy(y),
         "auroc": au,
@@ -207,6 +340,7 @@ def compute_all(records: list[dict[str, Any]], n_bins: int = 10,
         "share_conf_ge_90": float(np.mean(np.asarray(c) >= 0.9)) if c else None,
         "n_distinct_confidences": int(len(vals)),
         "confidence_histogram": {f"{v:g}": int(k) for v, k in zip(vals, counts)},
+        "accuracy_by_confidence_value": accuracy_by_confidence_value(c, y) if c else None,
         "buckets_uniform": uniform,
         "buckets_uniform_monotonicity": monotonicity(uniform),
         "buckets_quantile": quant,
@@ -214,4 +348,5 @@ def compute_all(records: list[dict[str, Any]], n_bins: int = 10,
         "coverage_at_precision": [coverage_at_precision(curve, t) for t in precision_targets],
         "risk_coverage_curve": curve,
         "cost": cost_summary([r["usage"] for r in records]),
+        "calibrated": calibrated_metrics(records, precision_targets=precision_targets),
     }
