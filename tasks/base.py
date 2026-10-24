@@ -20,6 +20,7 @@ class Task(ABC):
     name: str = "base"
     agent_type: str = "unspecified"  # row of the matrix, e.g. "classifier"
     answer_field: str = "answer"  # JSON key the method asks the model to fill
+    answer_noun: str = "answer"  # how check prompts name it ("Proposed label: ...")
 
     @property
     def variant(self) -> str:
@@ -50,6 +51,16 @@ class Task(ABC):
     def answer_description(self) -> str:
         """One-line description of what goes in `answer_field`."""
         return "your answer"
+
+    def bare_answer_instruction(self) -> str:
+        """Format line for plain-text answers (token_logprobs: every output
+        token must belong to the answer)."""
+        return "Respond with only your answer and nothing else."
+
+    def record_meta(self, item: Item) -> dict[str, Any]:
+        """Small per-item fields stored with each record (extra["item"]), e.g.
+        a dataset subset to split results by. Keep it small: not the input."""
+        return {}
 
     def normalize_answer(self, raw: Any) -> Any | None:
         """Map a raw model answer to canonical form, or None if invalid."""

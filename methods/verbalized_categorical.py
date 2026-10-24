@@ -47,6 +47,9 @@ class VerbalizedCategorical(ConfidenceMethod):
         )
 
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "structured", False):  # per-unit confidence (methods/structured.py)
+            from . import structured
+            return structured.verbalized(item, task, client, "categorical")
         gen = client.generate(self.build_prompt(item, task), json_mode=True)
         errors: list[str] = []
         obj = extract_json_object(gen.text)

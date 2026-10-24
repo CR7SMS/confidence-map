@@ -14,6 +14,10 @@ label and the confidence is its agreement rate (votes / N).
   answer is not reused as a sample: it was decoded at temperature 0 with a
   different prompt, so it is not an exchangeable sample.
 
+- Tasks may define vote_answers(answers, item) to replace the text-equality
+  vote (HumanEval+: samples are clustered by their outputs on the test
+  inputs). Structured tasks (per-field / per-call) use methods/structured.py.
+
 Options (run.py --samples / --sample-temperature): n_samples, temperature.
 They are part of prompt_version, so different settings never share a cache.
 """
@@ -62,6 +66,9 @@ class SelfConsistency(ConfidenceMethod):
         )
 
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "structured", False):  # per-unit agreement (methods/structured.py)
+            from . import structured
+            return structured.self_consistency(item, task, client, self.n_samples, self.temperature)
         prompt = self.build_prompt(item, task)
         gens, raws, answers, errs = [], [], [], []
         for _ in range(self.n_samples):
@@ -71,7 +78,10 @@ class SelfConsistency(ConfidenceMethod):
             raws.append(raw)
             answers.append(task.normalize_answer(raw))
             errs += e
-        answer, conf, tie, votes = majority_vote(answers)
+        if hasattr(task, "vote_answers"):  # e.g. code: agreement by behaviour on test inputs, not text
+            answer, conf, tie, votes = task.vote_answers(answers, item)
+        else:
+            answer, conf, tie, votes = majority_vote(answers)
         # raw_answer = the raw text of the first sample that voted for the
         # winner, so run.py's re-normalization reproduces `answer`.
         raw_answer = next((r for r, a in zip(raws, answers) if a == answer and a is not None), None)

@@ -18,13 +18,13 @@ Only public datasets and public models are used.
 
 | | verbalized numeric | verbalized categorical | token logprobs | self-consistency | P(True) | LLM-as-judge | adversarial loop |
 |---|---|---|---|---|---|---|---|
-| **Classifier** (Banking77, 77 classes) | ✅ | ✅ | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini; Gemini 3/100, quota) | ✅ | | |
-| **Classifier** (CLINC150, 150 classes) | ✅ (Gemini n=100) | | ✅ (gpt-4.1-mini) | | | | |
-| Extraction / structured output | | | | | | | |
+| **Classifier** (Banking77, 77 classes) | ✅ | ✅ | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini; Gemini 3/100, quota) | ✅ | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) |
+| **Classifier** (CLINC150, 150 classes) | ✅ (Gemini n=100) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) |
+| **Extraction** (SROIE receipts, per field) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) |
 | RAG / open QA | | | | | | | |
-| Tool-using agent | | | | | | | |
-| Code agent | | | | | | | |
-| LLM-as-judge | | | | | | | |
+| **Tool-using agent** (BFCL single-turn, per call) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) |
+| **Code agent** (HumanEval+, per problem) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini, functional; partial n=109) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini, mean logprob) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini, failing-input critic) |
+| **LLM-as-judge** (RewardBench, pairwise A/B; + both-orders control) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini) | ✅ (gpt-4.1-mini, meta-judge) | ✅ (gpt-4.1-mini) |
 
 Second axis: model family (Gemini / GPT / Claude / one open-weight model).
 Post-hoc calibration (Platt / isotonic) is reported for every cell as a
@@ -103,7 +103,18 @@ $py = ".\.venv\Scripts\python.exe"
 & $py -m harness.run --method self_consistency       --n 200 --samples 5 --sample-temperature 1.0
 & $py -m harness.run --method token_logprobs --model gpt-4.1-mini --n 200   # Gemini Flash-Lite has no logprobs
 & $py -m harness.run --task clinc150 --method verbalized_numeric --n 200
+& $py -m harness.run --method llm_judge   --model gpt-4.1-mini --n 200   # re-uses verbalized_numeric answers; --judge-model to change the judge
+& $py -m harness.run --method adversarial --model gpt-4.1-mini --n 200   # re-uses verbalized_numeric answer + confidence
+# LLM-as-judge row: same commands with --task rewardbench (run verbalized_numeric first)
+# position-bias control: the same 200 pairs with A/B swapped (variant rewardbench-flip)
+& $py -m harness.run --task rewardbench --ab-order flipped --method verbalized_numeric --model gpt-4.1-mini --n 200
+# extraction / tool-use / code rows: same 7 commands with --task sroie (n 200), --task bfcl (n 200),
+# --task humanevalplus (n 163 = every validated problem); verbalized_numeric first in each
+& $py -m harness.run --task sroie --method verbalized_numeric --model gpt-4.1-mini --n 200 --budget-usd 14.1
 ```
+
+`--budget-usd` is a ceiling on paid spend over *all* cached calls (not just
+this run), so raise it as the cache grows.
 
 Matrix 2 (label subsampling; `--k`/`--subset` on any intent task):
 
@@ -177,8 +188,20 @@ Reading the tables in Python: `harness.store.load_runs()` (one
 (`run_id -> records`); or `pandas.read_parquet("results/predictions.parquet")`.
 
 `python -m analysis.compare` reads the two tables and writes `paper/comparison.md`/`.csv`
-(one row per run), `paper/matrix1.md`, `matrix2.md`/`.csv`, `matrix3.md`/`.csv`
-and `paper/figures/`.
+(one row per run), `paper/matrix1.md`, `matrix2.md`/`.csv`, `matrix3.md`/`.csv`,
+`uncertainty.md`/`.csv` and `paper/figures/`.
+
+**Uncertainty** (`analysis/uncertainty.py`, no API calls): paired cluster
+bootstrap (2,000 resamples, fixed seed) of AUROC, ECE and coverage@95/90 with
+the definitions above. Clusters: SROIE receipt, BFCL request, RewardBench
+pooled over both orders = pair, otherwise the item; within a Matrix 1 row all
+methods share the same resamples, so method differences have paired CIs. Per
+row: the AUROC-best method, best − method CIs (CI including 0 = "tied with
+best", ≈ in `matrix1.md`), P(best), error counts, and a DeLong test of the top
+two (classic fast DeLong when both score the same units with the same labels,
+else a cluster-robust influence-function version; Holm across rows). Also the
+RewardBench order effect, chat-hard CIs and Matrix 3 hard − easy CIs vs the
+k → 77 effect. Figure: `paper/figures/m1_auroc_ci.png`.
 
 `harness/migrate_results.py` is the one-time converter from the old
 per-run folders (`results/<run_id>/predictions.jsonl` + `metrics.json`) to the
@@ -216,6 +239,76 @@ the repo in `confidence-map-results-backup-2026-10-17.zip`.
   gpt-4o-mini → available (we use **gpt-4.1-mini**); Claude → no logprobs API.
   So this column is on a different model; compare it with
   verbalized_numeric on gpt-4.1-mini, which is also run.
+- **llm_judge**: the agent's answer is its verbalized_numeric answer (re-used
+  from cache, fresh call if missing), then a separate judge call, framed as a
+  reviewer of another agent's work, gets the task exactly as the agent saw it
+  plus the answer, writes a 1–2 sentence rationale and returns a 0–100
+  probability that the answer is correct (= confidence). `--judge-model`
+  picks the judge (default: the agent's own model); the judge is recorded in
+  the run config (`method_config = {"judge_model": ...}`), in each record's
+  `extra`, and in `prompt_version` when it differs from the agent
+  (`v1_judge-<model>`), so judges never share a cache. A different judge's
+  tokens are priced at its own rate (`usage["by_model"]`). Calls per item =
+  2 (1 re-used). Close relative of P(True) when judge = agent; the difference
+  is the third-party framing and the rationale. **On the LLM-as-judge task
+  (RewardBench) this is meta-judging**: the agent is itself a judge, and the
+  llm_judge column rates whether the agent judge's A/B verdict matches the
+  human preference.
+- **adversarial** (adversarial loop): answer + first confidence = the
+  verbalized_numeric record (re-used), then (a) the same model names the most
+  plausible *different* answer and the strongest argument for it, and (b)
+  sees the task, its original answer and first confidence, and that argument,
+  and re-rates its confidence (0–100) in the ORIGINAL answer plus
+  `would_switch`. Confidence = the re-rated value. The answer never changes,
+  so accuracy equals verbalized_numeric's. `extra` stores initial_confidence,
+  alternative, argument, final_confidence, would_switch and delta. Calls per
+  item = 3 (1 re-used).
+
+### Method adaptations for the extraction, tool-use and code rows
+
+**Structured tasks (extraction = SROIE, tool use = BFCL): confidence per
+unit.** The unit is a *field* (SROIE: company, date, address, total) or a
+*function call* (BFCL). The answer is one JSON object; every method keeps its
+calls-per-item and returns one confidence per unit (`methods/structured.py`,
+dispatched from each method when `task.structured`):
+
+| method | per-unit adaptation | calls / item |
+|---|---|---|
+| verbalized_numeric | each field / call carries its own `confidence` 0–100 in the JSON (`{"total": {"value": ..., "confidence": ...}}`, `{"calls": [{"name", "arguments", "confidence"}]}`) | 1 |
+| verbalized_categorical | same with High / Medium / Low per unit (0.9 / 0.6 / 0.3) | 1 |
+| token_logprobs | answer-only JSON with logprobs; unit confidence = exp(sum of log-probs of the tokens overlapping that unit's value span) = probability of generating exactly that value (SROIE: the field's JSON string; BFCL: the whole call object). Spans come from a JSON scan of the raw reply | 1 |
+| self_consistency | 5 answer-only samples at T = 1. SROIE: per-field majority of the normalized values, confidence = votes / 5. BFCL: answer = most common set of calls; a call's confidence = share of the 5 samples that contain an equivalent call (BFCL string standardization) | 5 |
+| p_true | re-uses the verbalized_numeric answer; ONE check call lists the numbered units and returns a list of P(correct), one per unit | 2 (1 re-used) |
+| llm_judge | same, as a third-party reviewer with a short rationale: one call, one P(correct) per unit | 2 (1 re-used) |
+| adversarial | one critique call (for EACH unit: the most plausible alternative + argument) and one re-rate call (a re-rated confidence and would_switch per unit) | 3 (1 re-used) |
+
+So p_true / llm_judge / adversarial are **per field / per call, not per
+document**, at the per-document cost. A record's own `confidence` is the
+product of its unit confidences and `correct` = all units correct; the
+headline metrics are computed over units (`Task.units()`, `harness.run.run_metrics`)
+and the per-item ("all fields correct") metrics are stored under
+`item_level` and shown in `matrix1.md`. BFCL units: every predicted call
+(right iff matched to a gold call), plus one wrong, confidence-less unit per
+call the agent left out (fewer calls than the gold), so a missing call can
+never be auto-approved and a wrong call counts once.
+
+**Code (HumanEval+): confidence per problem.**
+- verbalized numeric / categorical, p_true, llm_judge: as on the classifier
+  rows; the answer is the complete function (`{"solution": "<code>", ...}`)
+  and p_true asks whether it "returns the right result for every valid
+  input" (`task.check_question()`).
+- token_logprobs: code only (no fences), confidence = exp(**mean** token
+  log-prob) (`task.logprob_reduce = "mean"`; the sum would mostly measure
+  length). A weak proxy: it says how predictable the tokens were, not
+  whether the program is right.
+- self_consistency: functional, not textual. Each of the 5 samples runs on
+  the problem's test inputs (the dataset test's `inputs` list, never its
+  expected outputs) and its outputs (floats to 6 dp, exception type names for
+  errors) are hashed into a behaviour signature; answer = first sample of the
+  largest cluster, confidence = cluster size / 5 (`task.vote_answers()`).
+- adversarial: there is no single "different answer" to argue for, so the
+  critic argues the solution is WRONG and names a concrete failing input;
+  the agent then re-rates (`task.critique_mode = "flaw"`).
 
 ## Tasks / label subsampling (Matrix 2)
 
@@ -224,6 +317,68 @@ the repo in `confidence-map-results-backup-2026-10-17.zip`.
   test split as HF `clinc_oos`), in-scope test only: 4,500 queries, 150
   intents. Out-of-scope queries (`oos_test`, 1,000) are a planned separate
   condition (does confidence flag inputs outside the label space?).
+- `rewardbench` (agent type **LLM-as-judge**): RewardBench (Lambert et al.
+  2024, `allenai/reward-bench` on Hugging Face, `filtered` split, ODC-BY;
+  2,985 prompt/chosen/rejected triples), downloaded as one parquet file into
+  `data/rewardbench/` (data only). The agent sees the user prompt and two
+  responses as A/B and picks the better one; correct = the human-preferred
+  ("chosen") one. A/B order is fixed per item (`random.Random("rewardbench-ab-<id>")`),
+  so every method sees the same order (in the n=200 sample chosen is A in
+  87 items, B in 113). Sample = stratified over RewardBench's four sections
+  (chat, chat-hard, safety, reasoning; subset→section mapping from the
+  RewardBench code), round-robin so n=200 is 50 per section and nested.
+  Items longer than 8,000 characters (prompt + both responses) are **skipped,
+  not truncated** (cutting a response can change which one is better): 6 of
+  2,985 (5 alpacaeval-length, 1 mt-bench-easy); counts are in the run's
+  `task_config`. Each record stores subset/section/chosen position in
+  `extra["item"]`, and `matrix1.md` has a by-section table. Ids = row index
+  in the filtered split (the dataset's `id` column is not unique).
+  `--ab-order flipped` (variant `rewardbench-flip`) shows the same items with
+  A and B swapped, so seeded + flipped = every pair in both orders, chosen = A
+  in exactly half; `matrix1.md` has a position-bias table (accuracy by
+  position, pick-A rate, same-verdict rate, metrics pooled over both orders).
+  The seeded variant's name, ids and cache are unchanged.
+- `sroie` (agent type **extraction**): ICDAR 2019 SROIE task 3 receipts, the
+  626 annotated receipts as mirrored in github.com/zzzDavid/ICDAR-2019-SROIE
+  (MIT), downloaded as plain text/JSON (`data/box/*.csv` OCR lines and
+  `data/key/*.json` gold) into `data/sroie/`; no images, text only. 2
+  receipts with an empty gold field are excluded (624 left). Fields: company,
+  date, address, total. Correct = exact match after light normalization
+  (upper-case, whitespace removed, edge punctuation stripped; total without
+  currency/commas at 2 dp). The gold is from the image, so some OCR-garbled
+  fields need repair to be right (the prompt allows obvious OCR repairs).
+- `bfcl` (agent type **tool use**): Berkeley Function Calling Leaderboard v3
+  (Apache-2.0, `gorilla-llm/Berkeley-Function-Calling-Leaderboard` on HF),
+  single-turn Python categories simple (400) / multiple (200) / parallel
+  (200) with their `possible_answer` files, as JSON lines in `data/bfcl/`.
+  Prompted JSON (`{"calls": [...]}`), not native tool calling, so the
+  confidence can sit next to each call. Correct = a minimal BFCL AST checker
+  (`tasks/bfcl.py: check_call`): same function, required params present, no
+  params outside the accepted set, omitted params only where "" is accepted,
+  declared types (int ok for float), values equal to an accepted value with
+  BFCL's string standardization, lists/dicts recursively; parallel calls
+  matched order-free by maximum bipartite matching (BFCL itself is greedy).
+  No tool is executed. simple_363 is excluded (gold names a function missing
+  from its docs). Sample stratified round-robin over the 3 categories
+  (n = 200 → 67 / 67 / 66). τ²-bench is not included.
+- `humanevalplus` (agent type **code**): EvalPlus HumanEval+ (Apache-2.0,
+  `evalplus/humanevalplus` on HF, `test.jsonl`): 164 problems with base +
+  plus tests. Correct = the full dataset test passes. HumanEval/32 is
+  excluded (its canonical solution fails its own test in this release), so
+  n = 163. Every problem is validated first: canonical solution must pass and
+  the signature run must work, both inside the sandbox.
+  **Sandbox for model-generated code** (`tasks/sandbox.py`): every run is a
+  separate `python -I` subprocess with a 10 s hard timeout (process tree
+  killed on timeout), a fresh temp working directory outside the repo
+  (asserted), a minimal environment (PATH = interpreter dir, TEMP/TMP,
+  SYSTEMROOT/WINDIR only; any OPENAI/GEMINI/GOOGLE/ANTHROPIC/KEY/TOKEN/SECRET
+  variable is refused), stdin closed, output truncated. A static screen
+  refuses code that imports process / network / file-system / FFI modules or
+  calls `os.system`, `open()` etc.; such solutions are not executed, are
+  graded wrong and are logged (`task_config.skipped_unsafe`). Results are
+  cached in `cache/humanevalplus__exec.jsonl` by (kind, problem, code hash),
+  so `--report-only` never re-runs code. The dataset's tests and canonical
+  solutions are code too and only ever run through the same sandbox.
 - `--k K --subset S` (both intent tasks): the K labels are a seeded random
   sample of the full label set (seed string `"<task>-labels-k<K>-s<S>"`). Only
   items whose gold label is in the subset are kept, ordered round-robin over
@@ -255,6 +410,7 @@ harness/            running experiments (python -m harness.<module>)
 analysis/           cross-run analysis (python -m analysis.<module>)
   compare.py        comparison table, Matrices 1-3, figures -> paper/
   aggregate.py      pure run-selection / over-subset aggregation (unit-tested)
+  uncertainty.py    paired cluster bootstrap, DeLong, Holm (unit-tested)
   confusability.py  label-name embedding similarity per label set
   label_sets.py     Matrix 3: build/freeze easy vs hard label subsets (tasks/label_sets/<task>.json)
 tasks/              base.Task + one module per agent type / dataset
@@ -262,10 +418,17 @@ tasks/              base.Task + one module per agent type / dataset
   intent.py         shared intent-classifier task + label subsampling
   banking77.py      Banking77 intent (77 labels), test split
   clinc150.py       CLINC150 intent (150 in-scope labels), test split
+  rewardbench.py    RewardBench pairwise preference (LLM-as-judge agent), filtered split; --ab-order flipped
+  structured.py     StructuredTask: per-unit answers / confidences / grading, JSON span scanner
+  sroie.py          SROIE receipt extraction (per-field units)
+  bfcl.py           BFCL single-turn function calling (per-call units) + minimal AST checker
+  humanevalplus.py  HumanEval+ code generation, execution cache, functional self-consistency
+  sandbox.py        subprocess sandbox for model-generated code (timeout, temp dir, no secrets)
 methods/            base.ConfidenceMethod + one module per confidence method
   base.py           MethodResult, JSON extraction, usage aggregation
   verbalized_numeric.py  verbalized_categorical.py  self_consistency.py
-  p_true.py  token_logprobs.py
+  p_true.py  token_logprobs.py  llm_judge.py  adversarial.py
+  structured.py     the 7 methods adapted to per-unit confidence (extraction / tool use)
 models/             thin clients with a common generate() -> Generation(text, tokens, latency)
   base.py           retries, rate limit, per-call temperature, QuotaExhausted / TransientError
   gemini.py  openai_client.py  anthropic_client.py
@@ -290,8 +453,9 @@ several times; `sum_usage` tracks the cost.
 instructions and input only; methods add the confidence/format instructions),
 `answer_field`, `answer_description()`, `normalize_answer()` and
 `grade(prediction, item) -> bool`. Register it in `tasks/__init__.py`. For
-tasks with partial credit (e.g. extraction per field), keep `grade()`
-boolean for the main metrics and store extra scores in the record.
+tasks whose confidence unit is smaller than an item (fields, calls),
+subclass `tasks.structured.StructuredTask` instead: the methods then ask for
+and score one confidence per unit (see "Method adaptations" above).
 
 **Add a model:** if it's a new family, add a client in `models/` that
 implements `_generate_once()` and returns a `Generation`. Map the name prefix
@@ -306,14 +470,16 @@ in `models/get_client()` and set `supports_logprobs` honestly.
       a cheap next variant.
 - [x] **post-hoc calibration**: Platt/isotonic, 2-fold cross-fit, all runs.
       Still to do: test whether a calibrator transfers across tasks / k.
-- [ ] **LLM-as-judge**: a separate model rates the output's correctness.
-- [ ] **adversarial loop**: argue the strongest alternative answer, then
+- [x] **LLM-as-judge**: a separate judge call rates the output's correctness
+      (same model so far; a stronger / different-family judge is the obvious next cell).
+- [x] **adversarial loop**: argue the strongest alternative answer, then
       re-rate confidence.
 - [ ] Matrix 2 extensions: full verbalized distribution, logprob margin,
       conformal sets / set size, CLINC out-of-scope, natural-k datasets.
 
-Next tasks: extraction (per-field JSON), RAG/open QA, a tool-use agent
-(τ-bench-style), code (unit tests), and LLM-as-judge (RewardBench).
+Next tasks: RAG/open QA; a multi-turn tool-use agent (τ²-bench-style).
+Classifier, extraction (SROIE), single-turn tool use (BFCL), code
+(HumanEval+) and LLM-as-judge (RewardBench) are in.
 
 ## Current results (2026-10-11)
 
@@ -341,6 +507,85 @@ Cell = AUROC / ECE / coverage@95% precision / coverage@90% precision / accuracy 
 - Self-consistency at N=5 is too coarse on a 77-class task (169/200 items
   at 5/5 agreement, 77% accurate), so it ranks worse than one verbalized call
   at 5× the cost.
+
+### Matrix 1 additions (2026-10-17): llm_judge, adversarial, CLINC150 row, RewardBench row (gpt-4.1-mini, n = 200)
+
+Cell = AUROC / ECE / cov@95 / cov@90 / accuracy; $ = USD per 1,000 items
+incl. the re-used answer call. Full table: `paper/matrix1.md`.
+
+| task | verbalized numeric | verbalized categorical | self-consistency | P(True) | token logprobs | **LLM judge** | **adversarial** |
+|---|---|---|---|---|---|---|---|
+| Banking77 | 0.744 / 0.236 / 15% / 15% / 70%, $0.26 | 0.586 / 0.176 / 0% / 0% / 70%, $0.27 | 0.682 / 0.280 / 0% / 0% / 68%, $1.18 | 0.731 / 0.212 / 0% / 0% / 70%, $0.51 | 0.774 / 0.276 / 0% / 0% / 69%, $0.22 | 0.728 / 0.248 / 0% / 0% / 70%, $0.60 | 0.761 / **0.108** / 17% / 17% / 70%, $1.00 |
+| CLINC150 | 0.758 / 0.033 / 21% / 100% / 92%, $0.33 | 0.664 / 0.058 / 0% / 100% / 92%, $0.33 | 0.647 / 0.069 / 0% / 100% / 92%, $1.50 | 0.818 / 0.050 / 94% / 100% / 92%, $0.64 | 0.847 / 0.081 / 90% / 100% / 90%, $0.29 | 0.756 / 0.062 / 78% / 100% / 92%, $0.72 | **0.900** / 0.097 / 93% / 100% / 92%, $1.18 |
+| RewardBench | 0.556 / 0.073 / 10% / 10% / 86%, $0.26 | 0.518 / 0.039 / 0% / 0% / 86%, $0.26 | 0.550 / 0.128 / 0% / 0% / 86%, $1.15 | 0.681 / 0.150 / 0% / 75% / 86%, $0.50 | 0.733 / 0.135 / 0% / 92% / 86%, $0.22 | 0.731 / 0.092 / **43%** / 43% / 86%, $0.61 | **0.739** / 0.113 / 41% / 63% / 86%, $1.01 |
+
+- **adversarial** is the best or near-best ranker on all three tasks (0.761 /
+  0.900 / 0.739) and the least overconfident (mean conf 77–86% vs 93–99%;
+  Banking77 ECE 0.236 → 0.108), at ~4× the cost of one verbalized call. The
+  re-rating lowers confidence by 9–16 points on average. `would_switch` is
+  mostly on wrong answers on the classifiers (Banking77 16/61 wrong vs 7/139
+  right; CLINC150 4/17 vs 2/183), less so on RewardBench (10/28 vs 23/172).
+- **llm_judge** (same model as judge) is no better than P(True) or the
+  agent's own verbalized score on the classifiers (it rubber-stamps: mean conf
+  92–97%). On RewardBench it is much better than the agent's own verbalized
+  numbers (AUROC 0.731 vs 0.556) and has the highest coverage@95% (43%).
+- token logprobs remains the best cheap method (cheapest, AUROC 0.73–0.85).
+  Verbalized categorical and self-consistency rank worst everywhere.
+- RewardBench by section (n = 50 each, noisy): accuracy chat 94% / chat-hard
+  80% / safety 86% / reasoning 84%. **chat-hard is where every score fails**
+  (AUROC 0.30–0.67; P(True)/adversarial < 0.5, i.e. more confident on the
+  wrong verdicts), while on reasoning llm_judge (0.850) and adversarial
+  (0.920) are far better than the agent's verbalized score (0.449).
+- Position bias: with the per-item seed, chosen is A in 87/200 items. The
+  agent judge picks A 103 times; accuracy is 93% when chosen = A vs 81% when
+  chosen = B.
+- Spend for these 14 cells: $1.55 (gpt-4.1-mini list prices).
+
+### Matrix 1 additions (2026-10-17, later): extraction, tool use, code rows + RewardBench both orders (gpt-4.1-mini)
+
+Cell = AUROC / ECE / cov@90 / accuracy, over the row's unit; $ = USD per
+1,000 *items* (receipts / requests / problems) incl. the re-used answer call.
+Full tables (incl. cov@95, per-item, per-field / per-category, calibrated):
+`paper/matrix1.md`.
+
+| row (unit, n) | verbalized numeric | verbalized categorical | self-consistency | P(True) | token logprobs | LLM judge | adversarial |
+|---|---|---|---|---|---|---|---|
+| SROIE (field; 200 receipts = 800 fields) | **0.776** / 0.099 / 55% / 87%, $0.41 | 0.535 / 0.019 / 0% / 88%, $0.42 | 0.627 / 0.124 / 0% / 86%, $1.61 | 0.599 / 0.117 / 0% / 87%, $0.70 | 0.738 / 0.119 / **91%** / 86%, $0.32 | 0.530 / 0.128 / 0% / 87%, $0.82 | 0.735 / **0.052** / 78% / 87%, $1.57 |
+| BFCL (call; 200 requests = 311 calls) | 0.582 / 0.020 / 100% / 97%, $0.28 | 0.554 / 0.080 / 100% / 97%, $0.29 | 0.767 / 0.022 / 100% / 98%, $1.22 | 0.495 / 0.035 / 100% / 97%, $0.49 | **0.818** / **0.019** / 100% / 98%, $0.24 | 0.498 / 0.025 / 100% / 97%, $0.58 | 0.739 / 0.088 / 100% / 97%, $0.95 |
+| HumanEval+ (problem; 163) | 0.584 / 0.096 / 100% / 90%, $0.38 | n/a (all High) / 0.008 / 100% / 91%, $0.39 | **0.802** / **0.042** / 100% / 94%, $1.91 (partial, n=109) | 0.635 / 0.103 / 100% / 90%, $0.55 | 0.669 / 0.084 / 100% / 90%, $0.30 | 0.607 / 0.085 / 100% / 90%, $0.64 | 0.786 / 0.106 / 100% / 90%, $1.04 |
+
+- SROIE per item ("all 4 fields right"): only 59–60% accuracy, and no method
+  reaches 90% precision at any per-receipt coverage (adversarial: 16%), so
+  per-field routing is what is usable. Errors concentrate in company (74%
+  right) and address (80%); date (99.5%) and total (96%) are near-solved.
+- BFCL accuracy is so high (97–98% of calls; verbalized: simple 62/67,
+  multiple 66/67, parallel 175/177) that cov@90/95 is trivially 100% for every
+  method. AUROC rests on ~8 errors, so read it as indicative only.
+- HumanEval+ accuracy is ~90%, so cov@90 is 100% everywhere. cov@95
+  separates the methods: self-consistency 94%, adversarial 74%, token logprobs
+  44%, the rest 0%. Self-consistency stopped at 109/163 when the OpenAI
+  account ran out of credits. On those same 109 problems the other methods
+  score AUROC 0.57–0.63 (adversarial 0.758), so its lead is not an artefact
+  of the subset.
+- **adversarial** no longer leads everywhere. It is in the top 3 on every new
+  row and the best-calibrated on SROIE (ECE 0.052). But token logprobs (BFCL;
+  close behind on SROIE) and functional self-consistency (code) rank better.
+  Self-assessment in a separate call breaks on structured output: P(True)
+  and the LLM judge are at chance on BFCL (0.50) and near chance on SROIE
+  (0.53–0.60), i.e. they rubber-stamp. Verbalized categorical is nearly
+  constant everywhere (all "High" on code).
+- RewardBench both orders (same 200 pairs, A/B swapped; pooled 400 with
+  chosen = A in exactly half): accuracy is 90% when chosen = A vs 81–84%
+  when chosen = B. The agent picks A 53–54% of the time, and 21 of 200 pairs
+  (10%) get opposite verdicts across orders (19 of them "A" both times).
+  Pooled AUROC ranking: llm_judge 0.753 > adversarial 0.746 > token logprobs
+  0.682 > P(True) 0.673 > verbalized 0.583 > self-consistency 0.538 >
+  categorical 0.508. The top two swap (the seeded order had adversarial 0.739 ≥
+  token logprobs 0.733 ≥ llm_judge 0.731), and token logprobs drops from
+  0.733 to 0.628 in the flipped order, so its seeded-order result was partly
+  position-dependent.
+- Spend for this batch (21 new cells + 7 flipped RewardBench cells): $2.77 at
+  list prices.
 
 ### Matrix 2: classifier by number of classes (gpt-4.1-mini; 3 label subsets per k, ≤100 items each)
 

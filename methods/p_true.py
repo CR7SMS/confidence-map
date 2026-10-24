@@ -45,17 +45,23 @@ class PTrue(ConfidenceMethod):
                 f'{{"{f}": "<{task.answer_description()}>"}}')
 
     def check_prompt(self, item: Item, task: Task, proposed: str) -> str:
+        noun = task.answer_noun  # "label" for intent tasks (prompt text unchanged since v1)
+        question = (task.check_question() if hasattr(task, "check_question") else  # e.g. code
+                    f"Is the proposed {noun} correct? Give the probability, from 0 to 100, that the "
+                    f"proposed {noun} is the correct one for this input "
+                    "(0 = certainly wrong, 100 = certainly right).")
         return (
             task.build_prompt(item)
-            + f"\n\nProposed label: {proposed}\n\n"
-            "Is the proposed label correct? Give the probability, from 0 to 100, that the "
-            "proposed label is the correct one for this input "
-            "(0 = certainly wrong, 100 = certainly right).\n\n"
+            + f"\n\nProposed {noun}: {proposed}\n\n"
+            + question + "\n\n"
             "Respond with only a JSON object, no other text, in exactly this format:\n"
             '{"p_correct": <integer 0-100>}'
         )
 
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "structured", False):  # one check call rating every unit (methods/structured.py)
+            from . import structured
+            return structured.p_true(self.prior, item, task, client)
         gens, raw_texts, errors = [], [], []
         prior = self.prior.get(item.id)
         if prior is not None and prior.get("raw_answer") is not None:

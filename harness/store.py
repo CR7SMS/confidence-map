@@ -132,13 +132,14 @@ META_RENAME = {"subset_id": "subset", "label_selection": "selection", "method_op
                "n_requested": "n", "generated_at": "timestamp"}
 META_COLS = ["run_id", "task", "variant", "agent_type", "k", "selection", "subset", "n_labels_dataset",
              "label_subsampled", "method", "method_config", "model", "prompt_version", "seed", "n", "complete",
-             "temperature", "model_versions", "labels", "label_set_stats", "usd", "timestamp"]
+             "temperature", "model_versions", "labels", "label_set_stats", "usd", "timestamp",
+             "task_config"]  # task_config: non-intent task settings (e.g. RewardBench sampling/length filter)
 METRIC_RENAME = {"n": "n_scored"}
 # headline columns for people reading the CSV (recomputed on save, ignored on load)
 DERIVED_COLS = ["cov_at_p95", "thr_at_p95", "cov_at_p90", "thr_at_p90", "ece_platt", "ece_isotonic", "calls"]
 FLATTEN = ("cost", "buckets_uniform_monotonicity", "buckets_quantile_monotonicity")
 STR_COLS = {"run_id", "task", "variant", "agent_type", "selection", "method", "model", "prompt_version",
-            "timestamp", "auroc_note"}
+            "timestamp", "auroc_note", "unit"}
 _INT_RE = re.compile(r"-?\d+")
 
 
@@ -166,7 +167,9 @@ def run_row(meta: dict, m: dict) -> dict[str, Any]:
         "thr_at_p90": _cov(m["coverage_at_precision"], 0.90).get("threshold"),
         "ece_platt": (cal.get("platt") or {}).get("ece"),
         "ece_isotonic": (cal.get("isotonic") or {}).get("ece"),
-        "calls": round(m["cost"]["avg_calls"] * m["n"]) if m["cost"].get("avg_calls") is not None else None,
+        # cost is per item; structured tasks score n units over n_items items
+        "calls": (round(m["cost"]["avg_calls"] * (m.get("n_items") or m["n"]))
+                  if m["cost"].get("avg_calls") is not None else None),
     })
     for k, v in m.items():
         if k in FLATTEN and isinstance(v, dict):

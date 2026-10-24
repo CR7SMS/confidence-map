@@ -32,7 +32,7 @@ def test_round_trip_both_tables(tmp_path):
     store.save_run(meta, m, recs, tmp_path)
     assert store.load_predictions(tmp_path)[meta["run_id"]] == recs  # same records, same order
     (d,) = store.load_runs(tmp_path)
-    assert diff(d["metrics"], m) == [] and diff(d["meta"], {**meta, "label_set_stats": None}) == []  # absent -> None
+    assert diff(d["metrics"], m) == [] and diff(d["meta"], {**meta, "label_set_stats": None, "task_config": None}) == []  # absent -> None
     row = store.load_run_rows(tmp_path)[0]
     assert row["cov_at_p95"] == m["coverage_at_precision"][0]["coverage"] and row["calls"] == 4
     assert row["selection"] == "random" and row["subset"] == 0 and row["n"] == 4 and row["usd"] is None

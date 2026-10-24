@@ -39,6 +39,9 @@ class ConfidenceMethod(ABC):
     reuses_answers_from: str | None = None
     # Models this method needs a feature for (checked before running).
     needs_logprobs: bool = False
+    # New API calls per item, for run.py's pre-run cost estimate (None = 1,
+    # or 2 for methods that re-use answers).
+    est_calls_per_item: int | None = None
 
     def __init__(self, **opts):
         if opts:

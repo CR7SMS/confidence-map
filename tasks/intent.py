@@ -38,6 +38,7 @@ from .base import Item, Task
 class IntentTask(Task):
     agent_type = "classifier"
     answer_field = "label"
+    answer_noun = "label"
     instruction = "You are an intent classifier."  # first prompt line
     input_name = "Customer message"
 
@@ -138,6 +139,9 @@ class IntentTask(Task):
 
     def answer_description(self) -> str:
         return "one intent label from the list, copied exactly"
+
+    def bare_answer_instruction(self) -> str:
+        return "Respond with only the label, copied exactly from the list, and nothing else."
 
     @cached_property
     def _canonical(self) -> dict[str, str]:

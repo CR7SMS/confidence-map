@@ -1,13 +1,14 @@
 """Method registry. Add a new method by importing it and adding it to METHODS.
 
-Planned (see README "Roadmap"): llm_judge, adversarial_loop. Post-hoc
-calibration is not a method (no API calls): it is applied at metrics time to
-every run (metrics.calibrated_metrics).
+Post-hoc calibration is not a method (no API calls): it is applied at
+metrics time to every run (metrics.calibrated_metrics).
 """
 
 from __future__ import annotations
 
+from .adversarial import Adversarial
 from .base import ConfidenceMethod, MethodResult
+from .llm_judge import LLMJudge
 from .p_true import PTrue
 from .self_consistency import SelfConsistency
 from .token_logprobs import TokenLogprobs
@@ -15,12 +16,13 @@ from .verbalized_categorical import VerbalizedCategorical
 from .verbalized_numeric import VerbalizedNumeric
 
 METHODS: dict[str, type[ConfidenceMethod]] = {
-    m.name: m for m in (VerbalizedNumeric, VerbalizedCategorical, SelfConsistency, PTrue, TokenLogprobs)
+    m.name: m for m in (VerbalizedNumeric, VerbalizedCategorical, SelfConsistency, PTrue, TokenLogprobs,
+                        LLMJudge, Adversarial)
 }
 
 
 def get_method(name: str, **opts) -> ConfidenceMethod:
-    """opts: method options (only self_consistency has any: n_samples, temperature)."""
+    """opts: method options (self_consistency: n_samples, temperature; llm_judge: judge_model)."""
     try:
         cls = METHODS[name]
     except KeyError:

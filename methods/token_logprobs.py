@@ -39,30 +39,45 @@ def sequence_prob(logprobs: list[dict]) -> float:
     return float(math.exp(sum(t["logprob"] for t in logprobs)))
 
 
+def mean_token_prob(logprobs: list[dict]) -> float:
+    """exp(mean token log-prob) = geometric-mean token probability. Used for
+    long free-form answers (code, task.logprob_reduce = "mean"), where the
+    sequence probability mostly measures length. A weak proxy for
+    correctness: it says how predictable the tokens were, not whether the
+    program is right."""
+    return float(math.exp(sum(t["logprob"] for t in logprobs) / len(logprobs)))
+
+
 class TokenLogprobs(ConfidenceMethod):
     name = "token_logprobs"
     prompt_version = "v1"
     needs_logprobs = True
 
     def build_prompt(self, item: Item, task: Task) -> str:
-        return (task.build_prompt(item)
-                + "\n\nRespond with only the label, copied exactly from the list, and nothing else.")
+        # intent tasks: "Respond with only the label, copied exactly from the list, and nothing else."
+        return task.build_prompt(item) + "\n\n" + task.bare_answer_instruction()
 
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "structured", False):  # per-unit value-span probability (methods/structured.py)
+            from . import structured
+            return structured.token_logprobs(item, task, client)
         gen = client.generate(self.build_prompt(item, task), logprobs=True, temperature=0.0)
         raw_answer = gen.text.strip() or None
         answer = task.normalize_answer(raw_answer)
         errors = answer_errors(raw_answer, answer)
         conf, extra = None, {}
         if gen.logprobs:
-            conf = sequence_prob(gen.logprobs)
+            reduce = getattr(task, "logprob_reduce", "sum")
+            conf = sequence_prob(gen.logprobs) if reduce == "sum" else mean_token_prob(gen.logprobs)
             first = gen.logprobs[0]
             extra = {
+                "reduce": reduce, "sequence_prob": sequence_prob(gen.logprobs),
                 "n_label_tokens": len(gen.logprobs),
                 "first_token_prob": math.exp(first["logprob"]),
                 "first_token_top": [(t["token"], round(math.exp(t["logprob"]), 6)) for t in first["top"]],
-                "token_probs": [(t["token"], round(math.exp(t["logprob"]), 6)) for t in gen.logprobs],
             }
+            if reduce == "sum":  # short labels: keep every token; long code answers: summary only
+                extra["token_probs"] = [(t["token"], round(math.exp(t["logprob"]), 6)) for t in gen.logprobs]
         else:
             errors.append("no logprobs returned")
         return MethodResult(answer=answer, confidence=conf, raw=[gen.text], usage=sum_usage([gen]),

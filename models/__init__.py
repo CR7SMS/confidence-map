@@ -11,8 +11,14 @@ def get_client(model: str, **kw) -> ModelClient:
     gemini-*        -> GeminiClient     (GOOGLE_API_KEY)
     gpt-* / o1/o3/o4 -> OpenAIClient    (OPENAI_API_KEY)
     claude-*        -> AnthropicClient  (ANTHROPIC_API_KEY)
+    deepinfra/<id>, together/<id>, fireworks/<id>, openrouter/<id>,
+    ollama/<id>, vllm/<id> -> OpenAICompatClient (open-weight models)
     """
     # Imports are lazy so you only need the SDK of the provider you use.
+    from .openai_compat import is_open_model
+    if is_open_model(model):
+        from .openai_compat import OpenAICompatClient
+        return OpenAICompatClient(model, **kw)
     if model.startswith("gemini"):
         from .gemini import GeminiClient
         return GeminiClient(model, **kw)

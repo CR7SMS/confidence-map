@@ -81,6 +81,25 @@ def regrade(rec: dict, task, item) -> dict:
     return rec
 
 
+def run_metrics(records: list[dict], task) -> dict:
+    """compute_all() over the run's scoring units. For most tasks a unit is an
+    item. Structured tasks (task.structured: extraction fields, tool calls)
+    score each unit separately: the headline metrics are over units, `cost`
+    stays per item, and `item_level` holds the per-item ("all units correct",
+    confidence = product of the unit confidences) metrics."""
+    if not getattr(task, "structured", False):
+        return metrics.compute_all(records)
+    units = [u for r in records for u in task.units(r)]
+    m = metrics.compute_all(units)
+    m["cost"] = metrics.cost_summary([r["usage"] for r in records])
+    m["unit"] = task.unit
+    m["n_items"] = len(records)
+    d = metrics.compute_all(records)
+    m["item_level"] = {k: d[k] for k in ("accuracy", "auroc", "ece", "brier", "mean_confidence",
+                                         "coverage_at_precision", "n_with_confidence")}
+    return m
+
+
 def parse_args(argv=None):
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--task", default="banking77", choices=sorted(TASKS))
@@ -102,8 +121,12 @@ def parse_args(argv=None):
     p.add_argument("--selection", default="random", choices=["random", "easy", "hard"],
                    help="intent tasks with --k: random label subset (Matrix 2) or a frozen easy/hard "
                         "subset from tasks/label_sets/<task>.json (Matrix 3, see analysis/label_sets.py)")
+    p.add_argument("--ab-order", default="seeded", choices=["seeded", "flipped"],
+                   help="rewardbench: A/B order (flipped = every pair swapped, variant rewardbench-flip)")
     p.add_argument("--samples", type=int, default=5, help="self_consistency: samples per item")
     p.add_argument("--sample-temperature", type=float, default=1.0, help="self_consistency: sampling temperature")
+    p.add_argument("--judge-model", default=None,
+                   help="llm_judge: model that rates the agent's answer (default: same as --model)")
     p.add_argument("--budget-usd", type=float, default=5.0,
                    help="stop before paid spend over ALL cached runs (pricing.py) exceeds this")
     return p.parse_args(argv)
@@ -113,7 +136,15 @@ def build(a):
     task_opts = {} if a.k is None and a.subset == 0 else {"k": a.k, "subset": a.subset}
     if a.selection != "random":
         task_opts["selection"] = a.selection
+    if a.ab_order != "seeded":
+        task_opts["ab_order"] = a.ab_order
     task = get_task(a.task, **task_opts)
+    if a.method == "llm_judge":
+        # judge = agent model -> judge_model None (prompt_version "v1"); the run
+        # config always records the judge actually used
+        judge = a.judge_model or a.model
+        method = get_method(a.method, judge_model=None if judge == a.model else judge)
+        return task, method, {"judge_model": judge}
     method_opts = ({"n_samples": a.samples, "temperature": a.sample_temperature}
                    if a.method == "self_consistency" else {})
     return task, get_method(a.method, **method_opts), method_opts
@@ -142,9 +173,14 @@ def main(argv=None) -> int:
         print(f"  re-using {len(prior)}/{len(items)} cached answers from {src.name}")
 
     price = pricing.price_for(a.model)
+    if todo and not a.report_only and price is None and "/" in a.model:
+        # An unpriced hosted model would count as $0 and slip past --budget-usd.
+        print(f"ERROR: no price for {a.model}. Add it to PRICES in harness/pricing.py first.")
+        return 1
     spent = pricing.total_paid_spend(CACHE_DIR)
     if todo and not a.report_only and price and any(price):
-        n_calls = len(todo) * (method_opts.get("n_samples") or (2 if method.reuses_answers_from else 1))
+        n_calls = len(todo) * (method_opts.get("n_samples") or method.est_calls_per_item
+                               or (2 if method.reuses_answers_from else 1))
         est_in = n_calls * len(method_prompt_probe(method, task, items[0])) / 3.5  # ~chars per token
         est = (est_in * price[0] + n_calls * 30 * price[1]) / 1e6
         print(f"  paid model: estimated cost of this run ~${est:.3f} ({n_calls} calls); "
@@ -188,7 +224,8 @@ def main(argv=None) -> int:
                     "answer": r.answer, "raw_answer": r.raw_answer, "confidence": r.confidence,
                     "correct": task.grade(r.answer, it),
                     "parse_ok": r.parse_ok, "parse_errors": r.parse_errors,
-                    "raw": r.raw, "usage": r.usage, "extra": r.extra,
+                    "raw": r.raw, "usage": r.usage,
+                    "extra": {**r.extra, **({"item": im} if (im := task.record_meta(it)) else {})},
                     "client": client.describe(),
                     "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
                 }
@@ -206,7 +243,7 @@ def main(argv=None) -> int:
     if not records:
         print("No finished items yet; nothing to report.")
     else:
-        m = metrics.compute_all(records)
+        m = run_metrics(records, task)
         run_usd = [pricing.usage_cost(a.model, r["usage"]) for r in records]
         meta = {
             "run_id": run_id, "task": a.task, "agent_type": task.agent_type, "method": a.method,
@@ -219,6 +256,9 @@ def main(argv=None) -> int:
         }
         store.save_run(meta, m, records)
         cov95 = m["coverage_at_precision"][0]
+        if "item_level" in m:
+            print(f"  per {m['unit']}: {m['n']} units; per item: all-correct={m['item_level']['accuracy']:.3f} "
+                  f"auroc={m['item_level']['auroc']}")
         print(f"\n[{run_id}] {len(records)}/{len(items)} items | acc={m['accuracy']:.3f} "
               f"auroc={m['auroc'] if m['auroc'] is None else round(m['auroc'], 3)} "
               f"ece={metrics_fmt(m['ece'])} brier={metrics_fmt(m['brier'])} cov@95={cov95['coverage']:.3f} "

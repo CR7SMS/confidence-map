@@ -4,11 +4,19 @@ from __future__ import annotations
 
 from .banking77 import Banking77
 from .base import Item, Task
+from .bfcl import Bfcl
 from .clinc150 import Clinc150
+from .humanevalplus import HumanEvalPlus
+from .rewardbench import RewardBench
+from .sroie import Sroie
 
 TASKS: dict[str, type[Task]] = {
     Banking77.name: Banking77,
     Clinc150.name: Clinc150,
+    RewardBench.name: RewardBench,
+    Sroie.name: Sroie,
+    HumanEvalPlus.name: HumanEvalPlus,
+    Bfcl.name: Bfcl,
 }
 
 
