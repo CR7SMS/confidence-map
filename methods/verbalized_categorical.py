@@ -46,7 +46,19 @@ class VerbalizedCategorical(ConfidenceMethod):
             f'{{"{f}": "<{task.answer_description()}>", "confidence": "<High|Medium|Low>"}}'
         )
 
+    prior: dict = {}
+
+    def bind_task(self, task: Task) -> None:
+        if getattr(task, "trajectory", False):  # rate the verbalized_numeric rollout (methods/trajectory.py)
+            self.reuses_answers_from = "verbalized_numeric"
+
+    def prepare(self, prior_records: dict[str, dict]) -> None:
+        self.prior = prior_records
+
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "trajectory", False):
+            from . import trajectory
+            return trajectory.verbalized_categorical(self.prior, item, task, client)
         if getattr(task, "structured", False):  # per-unit confidence (methods/structured.py)
             from . import structured
             return structured.verbalized(item, task, client, "categorical")

@@ -144,10 +144,13 @@ def build(a):
         # config always records the judge actually used
         judge = a.judge_model or a.model
         method = get_method(a.method, judge_model=None if judge == a.model else judge)
+        method.bind_task(task)
         return task, method, {"judge_model": judge}
     method_opts = ({"n_samples": a.samples, "temperature": a.sample_temperature}
                    if a.method == "self_consistency" else {})
-    return task, get_method(a.method, **method_opts), method_opts
+    method = get_method(a.method, **method_opts)
+    method.bind_task(task)  # may set a task-specific prompt_version / answer source (methods/base.py)
+    return task, method, method_opts
 
 
 def main(argv=None) -> int:
@@ -166,6 +169,7 @@ def main(argv=None) -> int:
 
     if method.reuses_answers_from:
         src = get_method(method.reuses_answers_from)
+        src.bind_task(task)  # the source's prompt_version for this task
         src_cache = load_cache(CACHE_DIR / f"{safe(a.task)}__{safe(src.name)}__{safe(a.model)}.jsonl")
         prior = {it.id: src_cache[k] for it in items
                  if (k := cache_key(tv, src.name, a.model, it.id, src.prompt_version)) in src_cache}

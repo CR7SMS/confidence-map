@@ -66,6 +66,9 @@ class SelfConsistency(ConfidenceMethod):
         )
 
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "trajectory", False):  # N sampled rollouts, clustered by env state (methods/trajectory.py)
+            from . import trajectory
+            return trajectory.self_consistency(item, task, client, self.n_samples, self.temperature)
         if getattr(task, "structured", False):  # per-unit agreement (methods/structured.py)
             from . import structured
             return structured.self_consistency(item, task, client, self.n_samples, self.temperature)

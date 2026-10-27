@@ -7,5 +7,6 @@ openai==3.28.0
 anthropic==1.13.0
 pyarrow==26.0.0  # results/predictions.parquet (harness/store.py)
 pytest==9.1.1
+mpmath==1.3.0  # BFCL v4 multi-turn MathAPI backend (tasks/bfcl_multiturn.py)
 # optional: label-confusability embeddings (confusability.py); cached results work without it
 fastembed==0.9.0

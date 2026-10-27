@@ -31,6 +31,14 @@ PROVIDERS: dict[str, tuple[str, str | None, bool]] = {
 }
 
 
+# Extra request fields per full model name. Qwen3.5 models think by default
+# (hidden reasoning, then the answer); the harness compares non-thinking
+# instruct behaviour, so thinking is switched off.
+EXTRA_BODY: dict[str, dict] = {
+    "deepinfra/Qwen/Qwen3.5-9B": {"chat_template_kwargs": {"enable_thinking": False}},
+}
+
+
 def is_open_model(model: str) -> bool:
     return model.split("/", 1)[0] in PROVIDERS and "/" in model
 
@@ -47,6 +55,7 @@ class OpenAICompatClient(OpenAIClient):
         self.provider = provider
         self.name = model  # full "<provider>/<id>" name used for pricing and results
         self.supports_logprobs = logprobs
+        self.extra_body = EXTRA_BODY.get(model)
         self.client = OpenAI(base_url=base_url, api_key=api_key)
 
     def _generate_once(self, prompt, json_mode, logprobs, temperature):

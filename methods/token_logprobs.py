@@ -57,7 +57,20 @@ class TokenLogprobs(ConfidenceMethod):
         # intent tasks: "Respond with only the label, copied exactly from the list, and nothing else."
         return task.build_prompt(item) + "\n\n" + task.bare_answer_instruction()
 
+    prior: dict = {}
+
+    def bind_task(self, task: Task) -> None:
+        if getattr(task, "trajectory", False):  # logprobs of the verbalized_numeric rollout (methods/trajectory.py)
+            self.reuses_answers_from = "verbalized_numeric"
+            self.est_calls_per_item = 0
+
+    def prepare(self, prior_records: dict[str, dict]) -> None:
+        self.prior = prior_records
+
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "trajectory", False):
+            from . import trajectory
+            return trajectory.token_logprobs(self.prior, item, task)
         if getattr(task, "structured", False):  # per-unit value-span probability (methods/structured.py)
             from . import structured
             return structured.token_logprobs(item, task, client)

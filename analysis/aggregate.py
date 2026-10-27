@@ -38,6 +38,20 @@ def pick_runs(rows: list[dict], n_cap: int | None = None, n_exact: int | None = 
     return [v[1] for v in best.values()]
 
 
+# (method, prompt_version) -> the version that replaces it in the matrices when both exist for the same
+# (variant, model): single-turn BFCL was first scored with the paper's verbatim trajectory prompts
+# (bc1, one confidence per request broadcast to its calls); bc2 = task-adapted prompts rated per call.
+SUPERSEDED = {("p_true_bc", "bc1"): "bc2", ("verbalized_bc", "bc1"): "bc2"}
+
+
+def drop_superseded(rows: list[dict]) -> list[dict]:
+    """Drop runs whose (method, prompt_version) is superseded by a version
+    present for the same (variant, model, method). Rows stay in runs.csv."""
+    have = {(r["variant"], r["model"], r["method"], r["prompt_version"]) for r in rows}
+    return [r for r in rows if not ((new := SUPERSEDED.get((r["method"], r["prompt_version"])))
+                                    and (r["variant"], r["model"], r["method"], new) in have)]
+
+
 def aggregate_by_k(rows: list[dict], metric_keys: list[str], extra_keys: tuple[str, ...] = ()) -> list[dict]:
     """Group runs by (task, method, model, k, *extra_keys) and summarize each
     metric over label subsets. Returns one dict per group, sorted by group key.

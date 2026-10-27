@@ -127,6 +127,9 @@ class Adversarial(ConfidenceMethod):
         )
 
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "trajectory", False):  # critique + re-rate the cached rollout (methods/trajectory.py)
+            from . import trajectory
+            return trajectory.adversarial(self.prior, item, task, client)
         if getattr(task, "structured", False):  # per-unit critique + re-rate (methods/structured.py)
             from . import structured
             return structured.adversarial(self.prior, item, task, client)

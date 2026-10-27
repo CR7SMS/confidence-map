@@ -225,6 +225,8 @@ def load_run_rows(results_dir: Path = RESULTS_DIR) -> list[dict[str, Any]]:
     path = Path(results_dir) / RUNS
     if not path.exists():
         return []
+    # large-n runs have JSON cells (e.g. risk_coverage_curve) over csv's default 128 KiB field limit
+    csv.field_size_limit(2**31 - 1)
     with path.open(newline="", encoding="utf-8") as f:
         return [{c: _parse(c, v) for c, v in r.items()} for r in csv.DictReader(f)]
 

@@ -59,6 +59,9 @@ class PTrue(ConfidenceMethod):
         )
 
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "trajectory", False):  # check the cached rollout's transcript (methods/trajectory.py)
+            from . import trajectory
+            return trajectory.p_true(self.prior, item, task, client)
         if getattr(task, "structured", False):  # one check call rating every unit (methods/structured.py)
             from . import structured
             return structured.p_true(self.prior, item, task, client)

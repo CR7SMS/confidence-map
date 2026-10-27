@@ -27,6 +27,8 @@ PRICES: dict[str, tuple[float, float]] = {
     "deepinfra/google/gemma-3-27b-it": (0.08, 0.16),
     "deepinfra/Qwen/Qwen3-235B-A22B-Instruct-2507": (0.09, 0.55),
     "deepinfra/deepseek-ai/DeepSeek-V3": (0.32, 0.89),
+    # checked 2026-10-25 (DeepInfra /models metadata); one of Bouchard & Chauhan's (arXiv 2608.11552) models
+    "deepinfra/Qwen/Qwen3.5-9B": (0.10, 0.15),
 }
 
 

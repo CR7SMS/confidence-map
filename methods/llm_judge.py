@@ -102,6 +102,9 @@ class LLMJudge(ConfidenceMethod):
         return self._judge_client
 
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "trajectory", False):  # judge the cached rollout's transcript (methods/trajectory.py)
+            from . import trajectory
+            return trajectory.llm_judge(self, item, task, client)
         if getattr(task, "structured", False):  # one judge call rating every unit (methods/structured.py)
             from . import structured
             return structured.llm_judge(self, item, task, client)

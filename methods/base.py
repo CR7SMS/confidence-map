@@ -50,6 +50,13 @@ class ConfidenceMethod(ABC):
     def prepare(self, prior_records: dict[str, dict]) -> None:
         """Receives {item_id: cached record} of `reuses_answers_from`."""
 
+    def bind_task(self, task: Task) -> None:
+        """Called by harness.run.build once the task is known, before the cache
+        key and the answer source are read. A method may set instance-level
+        prompt_version / reuses_answers_from here (e.g. reflexive_bc: "bc2"
+        task-adapted prompts on single-turn tasks; trajectory tasks re-use the
+        verbalized_numeric rollout). Default: nothing (class attributes apply)."""
+
     @abstractmethod
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
         ...

@@ -25,7 +25,11 @@ class OpenAIClient(ModelClient):
 
     def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool,
                        temperature: float | None) -> Generation:
-        kw: dict = {"model": self.model, "messages": [{"role": "user", "content": prompt}]}
+        # A list prompt is a full chat (multi-turn agents, system prompts); a str is one user message.
+        messages = prompt if isinstance(prompt, list) else [{"role": "user", "content": prompt}]
+        kw: dict = {"model": self.model, "messages": messages}
+        if getattr(self, "extra_body", None):  # e.g. disable thinking (models/openai_compat.py EXTRA_BODY)
+            kw["extra_body"] = self.extra_body
         if _is_reasoning_model(self.model):
             kw["max_completion_tokens"] = self.max_output_tokens
         else:

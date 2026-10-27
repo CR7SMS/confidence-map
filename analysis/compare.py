@@ -43,7 +43,7 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 
-from analysis.aggregate import aggregate_by_k, fmt_summary, pick_runs  # noqa: E402
+from analysis.aggregate import aggregate_by_k, drop_superseded, fmt_summary, pick_runs  # noqa: E402
 from analysis.confusability import confusability  # noqa: E402
 from analysis.label_sets import load_label_sets, mean_pair_confusion  # noqa: E402
 from analysis import uncertainty as U  # noqa: E402
@@ -55,13 +55,15 @@ PAPER_DIR = ROOT / "paper"
 FIG_DIR = PAPER_DIR / "figures"
 
 METHOD_ORDER = ["verbalized_numeric", "verbalized_categorical", "self_consistency", "p_true", "token_logprobs",
-                "llm_judge", "adversarial"]
+                "llm_judge", "adversarial", "p_true_bc", "verbalized_bc"]
 # fixed categorical slots (color follows the method, never its rank)
 METHOD_COLOR = {"verbalized_numeric": "#2a78d6", "verbalized_categorical": "#eb6834",
                 "self_consistency": "#1baf7a", "p_true": "#eda100", "token_logprobs": "#e87ba4",
-                "llm_judge": "#8a5cd1", "adversarial": "#2bb3c0"}
+                "llm_judge": "#8a5cd1", "adversarial": "#2bb3c0",
+                # Bouchard & Chauhan reflexive scorers (methods/reflexive_bc.py)
+                "p_true_bc": "#b8860b", "verbalized_bc": "#1f4e9c"}
 # methods whose answer call is re-used from verbalized_numeric (not in their own usd)
-REUSES_VN = {"p_true", "llm_judge", "adversarial"}
+REUSES_VN = {"p_true", "llm_judge", "adversarial", "p_true_bc", "verbalized_bc"}
 MODEL_STYLE = [("-", "o"), ("--", "s"), (":", "^")]
 INK, INK_2, GRID = "#0b0b0b", "#52514e", "#e4e3df"
 
@@ -180,6 +182,13 @@ ROW_NOTES = {
             "AST match (function name, required/allowed params, types, accepted values; parallel calls matched "
             "order-free). Each predicted call is a unit; if the agent made fewer calls than needed, each call short is "
             "an extra wrong unit with no confidence. Per-item = BFCL's own rule (right number of calls, all matched).",
+    "bfcl_mt": "unit = **trajectory** (BFCL v4 multi_turn_base, 200 multi-turn tasks; the tool-use row); correct = "
+               "BFCL's multi_turn_checker (per user turn: non-empty, environment state equal to the ground truth's, "
+               "ground-truth execution results present). The agent runs in BFCL's prompting mode, its calls executed "
+               "by the task's safe executor. Every method rates the same greedy rollout except self_consistency (5 "
+               "sampled rollouts clustered by per-turn environment state). verbalized_* = a follow-up question in the "
+               "agent's own conversation after the rollout; token_logprobs = geometric-mean token probability of the "
+               "agent's call messages (methods/trajectory.py).",
     "humanevalplus": "unit = **problem** (163 of 164 HumanEval+ problems; HumanEval/32's test is broken and excluded); "
                      "correct = the full EvalPlus test (base + plus inputs) passes in the sandbox. token_logprobs = "
                      "geometric-mean token probability of the code (a weak proxy); self_consistency = share of 5 "
@@ -193,7 +202,7 @@ def _agent_sort(a: str) -> int:
 
 
 def matrix1(rows: list[dict]) -> str:
-    full = [r for r in rows if not r["label_subsampled"] and r["n_requested"] >= 100]
+    full = drop_superseded([r for r in rows if not r["label_subsampled"] and r["n_requested"] >= 100])
     sel = pick_runs(full, n_cap=200)
     if not sel:
         return "# Matrix 1\n\nNo runs yet.\n"
@@ -408,7 +417,7 @@ def plot_m1_overlay(rs: list[dict], task: str, model: str) -> None:
     ax.set_title(f"{task} / {model}: risk–coverage by confidence method", fontsize=10, color=INK)
     ax.legend(fontsize=7, frameon=False, loc="lower left")
     fig.tight_layout()
-    fig.savefig(FIG_DIR / f"m1_risk_coverage__{task}__{model}.png")
+    fig.savefig(FIG_DIR / f"m1_risk_coverage__{task}__{model.replace('/', '-')}.png")  # '/' in e.g. deepinfra/...
     plt.close(fig)
 
 
@@ -1083,7 +1092,7 @@ def main() -> None:
             w = csv.DictWriter(f, fieldnames=list(m3_flat[0]))
             w.writeheader()
             w.writerows(m3_flat)
-    full = [r for r in rows if not r["label_subsampled"] and r["n_requested"] >= 100]
+    full = drop_superseded([r for r in rows if not r["label_subsampled"] and r["n_requested"] >= 100])
     unc, unc_flat = uncertainty_md(pick_runs(full, n_cap=200))
     (PAPER_DIR / "uncertainty.md").write_text(unc + m3u, encoding="utf-8")
     unc_flat += m3u_flat

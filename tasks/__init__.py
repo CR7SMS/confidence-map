@@ -5,8 +5,10 @@ from __future__ import annotations
 from .banking77 import Banking77
 from .base import Item, Task
 from .bfcl import Bfcl
+from .bfcl_multiturn import BfclMultiTurn
 from .clinc150 import Clinc150
 from .humanevalplus import HumanEvalPlus
+from .mbppplus import MbppPlus
 from .rewardbench import RewardBench
 from .sroie import Sroie
 
@@ -17,6 +19,8 @@ TASKS: dict[str, type[Task]] = {
     Sroie.name: Sroie,
     HumanEvalPlus.name: HumanEvalPlus,
     Bfcl.name: Bfcl,
+    MbppPlus.name: MbppPlus,
+    BfclMultiTurn.name: BfclMultiTurn,
 }
 
 

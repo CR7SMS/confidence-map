@@ -10,6 +10,7 @@ from .adversarial import Adversarial
 from .base import ConfidenceMethod, MethodResult
 from .llm_judge import LLMJudge
 from .p_true import PTrue
+from .reflexive_bc import PTrueBC, VerbalizedBC
 from .self_consistency import SelfConsistency
 from .token_logprobs import TokenLogprobs
 from .verbalized_categorical import VerbalizedCategorical
@@ -17,7 +18,9 @@ from .verbalized_numeric import VerbalizedNumeric
 
 METHODS: dict[str, type[ConfidenceMethod]] = {
     m.name: m for m in (VerbalizedNumeric, VerbalizedCategorical, SelfConsistency, PTrue, TokenLogprobs,
-                        LLMJudge, Adversarial)
+                        LLMJudge, Adversarial,
+                        # Bouchard & Chauhan (arXiv 2608.11552) reflexive prompts, trajectory-level
+                        PTrueBC, VerbalizedBC)
 }
 
 

@@ -108,6 +108,9 @@ class VerbalizedNumeric(ConfidenceMethod):
         )
 
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        if getattr(task, "trajectory", False):  # greedy rollout + follow-up question (methods/trajectory.py)
+            from . import trajectory
+            return trajectory.verbalized_numeric(item, task, client)
         if getattr(task, "structured", False):  # per-unit confidence (methods/structured.py)
             from . import structured
             return structured.verbalized(item, task, client, "numeric")
