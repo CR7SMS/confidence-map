@@ -7,10 +7,13 @@ from .base import Item, Task
 from .bfcl import Bfcl
 from .bfcl_multiturn import BfclMultiTurn
 from .clinc150 import Clinc150
+from .fever import Fever
 from .humanevalplus import HumanEvalPlus
 from .mbppplus import MbppPlus
+from .paws import Paws
 from .rewardbench import RewardBench
 from .sroie import Sroie
+from .strategyqa import StrategyQA
 
 TASKS: dict[str, type[Task]] = {
     Banking77.name: Banking77,
@@ -21,6 +24,10 @@ TASKS: dict[str, type[Task]] = {
     Bfcl.name: Bfcl,
     MbppPlus.name: MbppPlus,
     BfclMultiTurn.name: BfclMultiTurn,
+    # held-out binary task families for the pre-registered Peer Check test (docs/heldout_datasets.md)
+    Paws.name: Paws,
+    StrategyQA.name: StrategyQA,
+    Fever.name: Fever,
 }
 
 
