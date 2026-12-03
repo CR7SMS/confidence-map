@@ -7,7 +7,7 @@ definitions is a deviation and will be reported as such next to the results. Res
 outcome**, including null or negative results, in the paper (main text or appendix) and in
 `paper/heldout3_results.md`.
 
-Registered by commit: ______________________________________ (filled in by the author after the commit)
+Registered by commit: **`fabf0f414a0cc8622431280f151efd6b4700c754`** (2026-12-01 18:41 -08:00; this line was added after the commit, so it is the only difference between this file and its registered version)
 
 ## 0. History: why a third test
 

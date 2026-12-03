@@ -4,7 +4,7 @@ Status (2026-12-01): **prepared, not registered, nothing spent.** The registrati
 the pre-registration `docs/preregistration_heldout3.md`, the analysis code, the 12 tasks and their tests, the power
 and cost code, this file and the run script. No model has been called on any of the 12 datasets.
 
-Registration commit: ______________________________________ (filled in by the author after the commit)
+Registration commit: **`fabf0f414a0cc8622431280f151efd6b4700c754`** (2026-12-01 18:41 -08:00; this line was added after the commit, so it is the only difference between this file and its registered version)
 
 Claim under test: in the peer zone (peer B within +-2 accuracy points of answerer A on a calibration half), a logistic
 stack of A's own signals (VN, SJ, TL where available) **plus** B's converted verbalized confidence beats the same stack
