@@ -20,7 +20,22 @@ Thumbs.db
 results/_scratch/
 results/*.tmp
 
-# cache/ (raw model responses, a few hundred KB per 200-item run), results/
-# (predictions.parquet + runs.csv) and paper/ are committed on purpose so
-# collaborators can rebuild everything without re-calling APIs. Ignore them
-# here if they grow large.
+# transient lock file taken by analysis/_lock.py
+scratchpad/
+
+# local only: paper drafts (link the final version from README.md instead),
+# superseded outputs, raw batch responses and smoke runs
+paper/
+archive/
+batch_state/
+results_smoke/
+
+# 180 MB, over GitHub's 100 MB limit; the analysis scripts need it, so share it
+# separately (Git LFS or a release asset) until a long-term home is decided
+results/predictions.parquet
+
+# cache/ (raw model responses; ~590 files, ~460 MB in total, laid out as
+# cache/<task>/<task>__<method>__<model>.jsonl plus the *_exec/ code-execution
+# caches), results/ (predictions.parquet + runs.csv) and paper/ are committed on
+# purpose so collaborators can rebuild everything without re-calling APIs.
+# Ignore them here (or move them to Git LFS / a release asset) if they grow large.

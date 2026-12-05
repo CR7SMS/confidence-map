@@ -1,0 +1,221 @@
+family,method,label,row,metric,n_cells_method,n_cells_with_base,pooled_mean,diff_vs_current,ci_lo,ci_hi,ci_excludes_0,is_best_variant
+token_logprobs,token_logprobs,Token probability,Classification,cov95,8,8,0.38438,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Classification,cov95,8,8,0.3475,-0.03687,-0.12625,0.02502,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Classification,cov95,8,8,0.35,-0.03437,-0.14437,0.01814,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Classification,cov95,8,8,0.32125,-0.06312,-0.19563,0.02314,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Classification,cov95,8,8,0.11375,-0.27063,-0.45188,-0.12375,1,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Classification,cov95,8,8,0.345,-0.03937,-0.14313,0.01313,0,0
+token_logprobs,token_logprobs,Token probability,Classification,auroc,8,8,0.81051,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Classification,auroc,8,8,0.80298,-0.00753,-0.03014,0.00797,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Classification,auroc,8,8,0.79633,-0.01419,-0.03747,0.00061,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Classification,auroc,8,8,0.7843,-0.02621,-0.06181,0.00424,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Classification,auroc,8,8,0.62175,-0.18876,-0.23806,-0.14035,1,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Classification,auroc,8,8,0.80089,-0.00963,-0.03363,0.00277,0,0
+token_logprobs,token_logprobs,Token probability,Extraction,cov95,8,8,0.29969,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Extraction,cov95,8,8,0.29969,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Extraction,cov95,8,8,0.29969,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Extraction,cov95,8,8,0.29969,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Extraction,cov95,8,8,0.29969,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Extraction,cov95,8,8,0.29969,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs,Token probability,Extraction,auroc,8,8,0.76367,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Extraction,auroc,8,8,0.76367,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Extraction,auroc,8,8,0.76367,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Extraction,auroc,8,8,0.76367,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Extraction,auroc,8,8,0.76367,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Extraction,auroc,8,8,0.76367,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs,Token probability,Code,cov95,8,8,0.1581,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Code,cov95,8,8,0.1581,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Code,cov95,8,8,0.1581,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Code,cov95,8,8,0.13375,-0.02435,-0.17294,0.03735,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Code,cov95,8,8,0.1581,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Code,cov95,8,8,0.18742,0.02931,-0.05445,0.10265,0,0
+token_logprobs,token_logprobs,Token probability,Code,auroc,8,8,0.65746,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Code,auroc,8,8,0.65746,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Code,auroc,8,8,0.65746,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Code,auroc,8,8,0.5252,-0.13226,-0.18862,-0.07066,1,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Code,auroc,8,8,0.65746,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Code,auroc,8,8,0.70937,0.05191,-0.00225,0.10175,0,0
+token_logprobs,token_logprobs,Token probability,Judging,cov95,16,16,0.13375,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Judging,cov95,16,16,0.12875,-0.005,-0.07562,0.01313,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Judging,cov95,16,16,0.12875,-0.005,-0.07562,0.01313,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Judging,cov95,16,16,0.13531,0.00156,-0.0475,0.0172,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Judging,cov95,16,16,0.12875,-0.005,-0.07562,0.01313,0,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Judging,cov95,16,16,0.12875,-0.005,-0.07562,0.01313,0,0
+token_logprobs,token_logprobs,Token probability,Judging,auroc,16,16,0.68612,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Judging,auroc,16,16,0.679,-0.00712,-0.02743,0.01023,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Judging,auroc,16,16,0.67928,-0.00685,-0.02733,0.01041,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Judging,auroc,16,16,0.68789,0.00177,-0.01801,0.02202,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Judging,auroc,16,16,0.67914,-0.00698,-0.02737,0.01025,0,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Judging,auroc,16,16,0.67931,-0.00681,-0.02723,0.01031,0,0
+token_logprobs,token_logprobs,Token probability,Tool use: whether to call,cov95,3,3,0.17667,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Tool use: whether to call,cov95,3,3,0.17667,0.0,-0.00833,0.0,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Tool use: whether to call,cov95,3,3,0.17667,0.0,-0.00833,0.0,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Tool use: whether to call,cov95,3,3,0.17667,0.0,-0.02338,0.00167,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Tool use: whether to call,cov95,3,3,0.17667,0.0,-0.00833,0.0,0,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Tool use: whether to call,cov95,3,3,0.17667,0.0,-0.00833,0.0,0,0
+token_logprobs,token_logprobs,Token probability,Tool use: whether to call,auroc,3,3,0.68677,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Tool use: whether to call,auroc,3,3,0.69275,0.00598,-0.00026,0.01835,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Tool use: whether to call,auroc,3,3,0.69304,0.00627,-0.00026,0.01898,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Tool use: whether to call,auroc,3,3,0.68293,-0.00384,-0.01635,0.00242,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Tool use: whether to call,auroc,3,3,0.69304,0.00627,-0.00026,0.01898,0,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Tool use: whether to call,auroc,3,3,0.69304,0.00627,-0.00026,0.01898,0,0
+token_logprobs,token_logprobs,Token probability,Tool use: calling correctly,cov95,3,3,0.01167,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Tool use: calling correctly,cov95,3,3,0.01167,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Tool use: calling correctly,cov95,3,3,0.015,0.00333,-0.03667,0.03,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Tool use: calling correctly,cov95,3,3,0.01167,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Tool use: calling correctly,cov95,3,3,0.01167,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Tool use: calling correctly,cov95,3,3,0.01167,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs,Token probability,Tool use: calling correctly,auroc,3,3,0.77278,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Tool use: calling correctly,auroc,3,3,0.77278,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Tool use: calling correctly,auroc,3,3,0.76183,-0.01096,-0.08568,0.04725,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Tool use: calling correctly,auroc,3,3,0.77278,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Tool use: calling correctly,auroc,3,3,0.77278,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Tool use: calling correctly,auroc,3,3,0.77278,0.0,0.0,0.0,0,0
+token_logprobs,token_logprobs,Token probability,Any task (pooled),cov95,46,46,0.20527,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Any task (pooled),cov95,46,46,0.19712,-0.00815,-0.04011,0.00359,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Any task (pooled),cov95,46,46,0.19777,-0.0075,-0.04207,0.00272,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Any task (pooled),cov95,46,46,0.1906,-0.01467,-0.05945,-0.00014,1,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Any task (pooled),cov95,46,46,0.15646,-0.0488,-0.10435,-0.01804,1,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Any task (pooled),cov95,46,46,0.20178,-0.00349,-0.04036,0.01296,0,0
+token_logprobs,token_logprobs,Token probability,Any task (pooled),auroc,46,46,0.72195,0.0,0.0,0.0,0,1
+token_logprobs,token_logprobs@geo,TL: geometric-mean token prob.,Any task (pooled),auroc,46,46,0.71855,-0.0034,-0.01187,0.00362,0,0
+token_logprobs,token_logprobs@min,TL: minimum token prob.,Any task (pooled),auroc,46,46,0.7168,-0.00515,-0.01488,0.00291,0,0
+token_logprobs,token_logprobs@first,TL: first-token prob.,Any task (pooled),auroc,46,46,0.69476,-0.02719,-0.04879,-0.00875,1,0
+token_logprobs,token_logprobs@last,TL: last-token prob.,Any task (pooled),auroc,46,46,0.6871,-0.03485,-0.05895,-0.01355,1,0
+token_logprobs,token_logprobs@prod,TL: answer-token product,Any task (pooled),auroc,46,46,0.72734,0.00539,-0.00814,0.01989,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Classification,cov95,6,6,0.0,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Classification,cov95,6,6,0.0,0.0,0.0,0.0,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Classification,cov95,6,6,0.0,0.0,0.0,0.0,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Classification,auroc,6,6,0.7014,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Classification,auroc,6,6,0.70039,-0.00101,-0.00466,0.00157,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Classification,auroc,6,6,0.70119,-0.00021,-0.00201,0.00161,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Extraction,cov95,6,6,0.0,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Extraction,cov95,6,6,0.0,0.0,0.0,0.0,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Extraction,cov95,6,6,0.0,0.0,0.0,0.0,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Extraction,auroc,6,6,0.66108,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Extraction,auroc,6,6,0.65631,-0.00478,-0.01215,-0.00045,1,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Extraction,auroc,6,6,0.66283,0.00175,-0.0001,0.00469,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Code,cov95,8,8,0.11503,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Code,cov95,8,8,0.11733,0.0023,-0.00613,0.00383,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Code,cov95,8,8,0.11503,0.0,0.0,0.00613,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Code,auroc,8,8,0.74682,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Code,auroc,8,8,0.7406,-0.00622,-0.0177,0.0003,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Code,auroc,8,8,0.7492,0.00238,-0.00101,0.00791,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Judging,cov95,12,12,0.0,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Judging,cov95,12,12,0.0,0.0,0.0,0.0,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Judging,cov95,12,12,0.0,0.0,0.0,0.0,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Judging,auroc,12,12,0.57942,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Judging,auroc,12,12,0.57943,1e-05,0.0,8e-05,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Judging,auroc,12,12,0.57942,0.0,0.0,0.0,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Tool use: whether to call,cov95,3,3,0.0,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Tool use: whether to call,cov95,3,3,0.0,0.0,0.0,0.0,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Tool use: whether to call,cov95,3,3,0.0,0.0,0.0,0.0,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Tool use: whether to call,auroc,3,3,0.5687,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Tool use: whether to call,auroc,3,3,0.56951,0.00081,-0.00174,0.00463,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Tool use: whether to call,auroc,3,3,0.56789,-0.00081,-0.00463,0.00174,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Tool use: calling correctly,cov95,1,1,0.0,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Tool use: calling correctly,cov95,1,1,0.0,0.0,0.0,0.0,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Tool use: calling correctly,cov95,1,1,0.0,0.0,0.0,0.0,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Tool use: calling correctly,auroc,1,1,0.78556,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Tool use: calling correctly,auroc,1,1,0.77874,-0.00682,-0.01636,0.0019,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Tool use: calling correctly,auroc,1,1,0.78602,0.00046,-0.00462,0.00552,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Any task (pooled),cov95,36,36,0.02556,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Any task (pooled),cov95,36,36,0.02607,0.00051,-0.00133,0.0009,0,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Any task (pooled),cov95,36,36,0.02556,0.0,0.0,0.00144,0,0
+self_consistency,self_consistency,Self-consistency (sampling),Any task (pooled),auroc,36,36,0.65539,0.0,0.0,0.0,0,0
+self_consistency,self_consistency@margin,SC: vote margin,Any task (pooled),auroc,36,36,0.65293,-0.00247,-0.00521,-0.00038,1,1
+self_consistency,self_consistency@entropy,SC: vote entropy,Any task (pooled),auroc,36,36,0.65613,0.00073,-0.00031,0.00206,0,0
+adversarial,adversarial,Adversarial (exploratory),Classification,cov95,6,6,0.28917,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Classification,cov95,6,6,0.11083,-0.17833,-0.40835,-0.00333,1,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Classification,cov95,6,6,0.31167,0.0225,-0.14127,0.08876,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Classification,cov95,6,6,0.28833,-0.00083,-0.00571,0.0,0,1
+adversarial,adversarial@delta,ADV: delta,Classification,cov95,6,6,0.27667,-0.0125,-0.12801,0.01625,0,0
+adversarial,adversarial,Adversarial (exploratory),Classification,auroc,6,6,0.74293,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Classification,auroc,6,6,0.65248,-0.09045,-0.16714,-0.03148,1,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Classification,auroc,6,6,0.76772,0.02479,-0.03898,0.082,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Classification,auroc,6,6,0.74289,-4e-05,-0.00282,0.00364,0,1
+adversarial,adversarial@delta,ADV: delta,Classification,auroc,6,6,0.69402,-0.04891,-0.07519,-0.02408,1,0
+adversarial,adversarial,Adversarial (exploratory),Extraction,cov95,6,6,0.05063,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Extraction,cov95,6,6,0.0,-0.05063,-0.15834,0.0,0,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Extraction,cov95,6,6,0.0,-0.05063,-0.15782,0.0,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Extraction,cov95,6,6,0.05063,0.0,0.0,0.0,0,1
+adversarial,adversarial@delta,ADV: delta,Extraction,cov95,6,6,0.0,-0.05063,-0.10829,0.00521,0,0
+adversarial,adversarial,Adversarial (exploratory),Extraction,auroc,6,6,0.6254,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Extraction,auroc,6,6,0.58987,-0.03553,-0.07489,0.01396,0,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Extraction,auroc,6,6,0.64154,0.01614,-0.02499,0.06421,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Extraction,auroc,6,6,0.63304,0.00764,0.0,0.02495,0,1
+adversarial,adversarial@delta,ADV: delta,Extraction,auroc,6,6,0.5962,-0.0292,-0.04473,-0.01437,1,0
+adversarial,adversarial,Adversarial (exploratory),Code,cov95,8,8,0.09433,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Code,cov95,8,8,0.09202,-0.0023,-0.17638,0.0,0,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Code,cov95,8,8,0.09202,-0.0023,-0.13422,0.02147,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Code,cov95,8,8,0.09433,0.0,-0.0023,0.0,0,1
+adversarial,adversarial@delta,ADV: delta,Code,cov95,8,8,0.09126,-0.00307,-0.08896,0.00307,0,0
+adversarial,adversarial,Adversarial (exploratory),Code,auroc,8,8,0.59071,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Code,auroc,8,8,0.57522,-0.01549,-0.03712,0.00151,0,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Code,auroc,8,8,0.59009,-0.00062,-0.02304,0.01848,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Code,auroc,8,8,0.58994,-0.00077,-0.00239,0.0,0,1
+adversarial,adversarial@delta,ADV: delta,Code,auroc,8,8,0.5817,-0.00901,-0.02205,-0.00045,1,0
+adversarial,adversarial,Adversarial (exploratory),Judging,cov95,12,12,0.20917,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Judging,cov95,12,12,0.0,-0.20917,-0.26893,-0.04,1,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Judging,cov95,12,12,0.15042,-0.05875,-0.11774,0.01056,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Judging,cov95,12,12,0.20917,0.0,-0.01728,0.02333,0,1
+adversarial,adversarial@delta,ADV: delta,Judging,cov95,12,12,0.13333,-0.07583,-0.13455,0.00364,0,0
+adversarial,adversarial,Adversarial (exploratory),Judging,auroc,12,12,0.65918,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Judging,auroc,12,12,0.60996,-0.04923,-0.08384,-0.01668,1,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Judging,auroc,12,12,0.66775,0.00857,-0.01865,0.03771,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Judging,auroc,12,12,0.65905,-0.00013,-0.00221,0.00188,0,1
+adversarial,adversarial@delta,ADV: delta,Judging,auroc,12,12,0.62415,-0.03503,-0.05634,-0.01606,1,0
+adversarial,adversarial,Adversarial (exploratory),Tool use: whether to call,cov95,3,3,0.11667,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Tool use: whether to call,cov95,3,3,0.02333,-0.09333,-0.24333,0.0,0,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Tool use: whether to call,cov95,3,3,0.18333,0.06667,-0.08337,0.30004,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Tool use: whether to call,cov95,3,3,0.155,0.03833,-0.00333,0.17671,0,1
+adversarial,adversarial@delta,ADV: delta,Tool use: whether to call,cov95,3,3,0.02333,-0.09333,-0.20333,0.00333,0,0
+adversarial,adversarial,Adversarial (exploratory),Tool use: whether to call,auroc,3,3,0.56638,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Tool use: whether to call,auroc,3,3,0.55919,-0.00719,-0.03057,0.01245,0,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Tool use: whether to call,auroc,3,3,0.6402,0.07382,-0.00481,0.14295,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Tool use: whether to call,auroc,3,3,0.57279,0.00641,0.0,0.02179,0,1
+adversarial,adversarial@delta,ADV: delta,Tool use: whether to call,auroc,3,3,0.51603,-0.05036,-0.11698,0.0,0,0
+adversarial,adversarial,Adversarial (exploratory),Tool use: calling correctly,cov95,3,3,0.0,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Tool use: calling correctly,cov95,3,3,0.0,0.0,-0.005,0.00167,0,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Tool use: calling correctly,cov95,3,3,0.0,0.0,0.0,0.00167,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Tool use: calling correctly,cov95,3,3,0.0,0.0,0.0,0.0,0,1
+adversarial,adversarial@delta,ADV: delta,Tool use: calling correctly,cov95,3,3,0.0,0.0,-0.005,0.0,0,0
+adversarial,adversarial,Adversarial (exploratory),Tool use: calling correctly,auroc,3,3,0.58813,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Tool use: calling correctly,auroc,3,3,0.5913,0.00316,-0.01608,0.02707,0,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Tool use: calling correctly,auroc,3,3,0.66789,0.07975,0.02537,0.14105,1,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Tool use: calling correctly,auroc,3,3,0.58818,5e-05,0.0,0.00029,0,1
+adversarial,adversarial@delta,ADV: delta,Tool use: calling correctly,auroc,3,3,0.50459,-0.08354,-0.13861,-0.0301,1,0
+adversarial,adversarial,Adversarial (exploratory),Any task (pooled),cov95,38,38,0.14877,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Any task (pooled),cov95,38,38,0.03872,-0.11006,-0.15605,-0.03581,1,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Any task (pooled),cov95,38,38,0.13056,-0.01821,-0.06151,0.01794,0,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Any task (pooled),cov95,38,38,0.15167,0.00289,-0.005,0.01772,0,1
+adversarial,adversarial@delta,ADV: delta,Any task (pooled),cov95,38,38,0.10684,-0.04193,-0.06764,-0.00434,1,0
+adversarial,adversarial,Adversarial (exploratory),Any task (pooled),auroc,38,38,0.63972,0.0,0.0,0.0,0,0
+adversarial,adversarial@noswitch,ADV: 1 - would_switch,Any task (pooled),auroc,38,38,0.60071,-0.03902,-0.0588,-0.02065,1,0
+adversarial,adversarial@flipvn,"ADV: flip, VN tie-break",Any task (pooled),auroc,38,38,0.66088,0.02116,0.00185,0.03984,1,0
+adversarial,adversarial@min,"ADV: min(initial, final)",Any task (pooled),auroc,38,38,0.64123,0.00151,-0.00059,0.00471,0,1
+adversarial,adversarial@delta,ADV: delta,Any task (pooled),auroc,38,38,0.60386,-0.03586,-0.04826,-0.02392,1,0
+verbalized_top2,verbalized_top2,Top-2 stated probability,Classification,cov95,8,8,0.17625,0.0,0.0,0.0,0,0
+verbalized_top2,verbalized_top2@norm,T2: p1/(p1+p2),Classification,cov95,8,8,0.1875,0.01125,-0.03562,0.0975,0,0
+verbalized_top2,verbalized_top2@margin,T2: p1 - p2,Classification,cov95,8,8,0.1875,0.01125,-0.03312,0.10312,0,1
+verbalized_top2,verbalized_top2,Top-2 stated probability,Classification,auroc,8,8,0.75073,0.0,0.0,0.0,0,0
+verbalized_top2,verbalized_top2@norm,T2: p1/(p1+p2),Classification,auroc,8,8,0.67998,-0.07075,-0.15914,-0.00434,1,0
+verbalized_top2,verbalized_top2@margin,T2: p1 - p2,Classification,auroc,8,8,0.71819,-0.03254,-0.07654,0.00218,0,1
+verbalized_top2,verbalized_top2,Top-2 stated probability,Judging,cov95,16,16,0.06625,0.0,0.0,0.0,0,0
+verbalized_top2,verbalized_top2@norm,T2: p1/(p1+p2),Judging,cov95,16,16,0.05344,-0.01281,-0.08375,0.025,0,0
+verbalized_top2,verbalized_top2@margin,T2: p1 - p2,Judging,cov95,16,16,0.06656,0.00031,-0.00562,0.03406,0,1
+verbalized_top2,verbalized_top2,Top-2 stated probability,Judging,auroc,16,16,0.6749,0.0,0.0,0.0,0,0
+verbalized_top2,verbalized_top2@norm,T2: p1/(p1+p2),Judging,auroc,16,16,0.66743,-0.00748,-0.03036,0.01543,0,0
+verbalized_top2,verbalized_top2@margin,T2: p1 - p2,Judging,auroc,16,16,0.67382,-0.00108,-0.0199,0.01864,0,1
+verbalized_top2,verbalized_top2,Top-2 stated probability,Tool use: whether to call,cov95,3,3,0.0,0.0,0.0,0.0,0,0
+verbalized_top2,verbalized_top2@norm,T2: p1/(p1+p2),Tool use: whether to call,cov95,3,3,0.0,0.0,-0.155,0.0,0,0
+verbalized_top2,verbalized_top2@margin,T2: p1 - p2,Tool use: whether to call,cov95,3,3,0.0,0.0,-0.155,0.0,0,1
+verbalized_top2,verbalized_top2,Top-2 stated probability,Tool use: whether to call,auroc,3,3,0.60499,0.0,0.0,0.0,0,0
+verbalized_top2,verbalized_top2@norm,T2: p1/(p1+p2),Tool use: whether to call,auroc,3,3,0.58277,-0.02222,-0.07102,0.0,0,0
+verbalized_top2,verbalized_top2@margin,T2: p1 - p2,Tool use: whether to call,auroc,3,3,0.58343,-0.02156,-0.069,0.0,0,1
+verbalized_top2,verbalized_top2,Top-2 stated probability,Any task (pooled),cov95,27,27,0.09148,0.0,0.0,0.0,0,0
+verbalized_top2,verbalized_top2@norm,T2: p1/(p1+p2),Any task (pooled),cov95,27,27,0.08722,-0.00426,-0.04778,0.02852,0,0
+verbalized_top2,verbalized_top2@margin,T2: p1 - p2,Any task (pooled),cov95,27,27,0.095,0.00352,-0.02058,0.03469,0,1
+verbalized_top2,verbalized_top2,Top-2 stated probability,Any task (pooled),auroc,27,27,0.6896,0.0,0.0,0.0,0,0
+verbalized_top2,verbalized_top2@norm,T2: p1/(p1+p2),Any task (pooled),auroc,27,27,0.66174,-0.02786,-0.06038,-0.0027,1,0
+verbalized_top2,verbalized_top2@margin,T2: p1 - p2,Any task (pooled),auroc,27,27,0.67693,-0.01268,-0.03097,0.00448,0,1

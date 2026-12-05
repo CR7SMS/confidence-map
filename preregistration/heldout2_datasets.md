@@ -4,7 +4,7 @@ Twelve binary tasks, each from a task family **not** among the 9 binary datasets
 dynasent_r2; NLI: mnli, anli; passage yes/no QA: boolq; Winogrande coreference: winogrande; paraphrase: paws;
 multi-step closed-book yes/no QA: strategyqa; closed-book fact verification: fever), and distinct from each other.
 All are public, downloaded once (no login, not gated) to `data/<task>/` (git-ignored), from URLs **pinned to a
-repository commit**, so the item pool cannot change under us. Pre-registration: `docs/preregistration_heldout2.md`.
+repository commit**, so the item pool cannot change under us. Pre-registration: `preregistration/preregistration_heldout2.md`.
 
 Common conventions (as for the existing tasks, `tasks/intent.py`): `Item(id=<0-based index in the pooled/filtered
 list>, input=<text>, gold=<label>)`; labels listed sorted in the prompt; the answer goes in the JSON field `label`;

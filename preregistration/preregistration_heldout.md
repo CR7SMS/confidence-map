@@ -4,7 +4,7 @@ Frozen 2026-11-30, **before any model call on the held-out datasets**. This file
 code `analysis/heldout_prereg.py` are committed together; the commit hash is the registration. Any later change to
 these definitions is a deviation and will be reported as such next to the results. Results will be reported
 **whatever the outcome**, including null or negative results, in the paper (main text or appendix) and in
-`paper/heldout_results.md`.
+`reports/heldout_results.md`.
 
 ## 1. Data
 
@@ -15,7 +15,7 @@ these definitions is a deviation and will be reported as such next to the result
 | `fever` | fact verification, closed-book (SUPPORTS vs REFUTES, NEI dropped) | 1,000 | 6,505 | true / false |
 
 Sample: `Task.load_items(1000, seed=0)`. Dataset ids, pinned revisions, splits, binarization and prompts:
-`docs/heldout_datasets.md`. None of these families is among the six original datasets (sst2, dynasent_r2, mnli,
+`preregistration/heldout_datasets.md`. None of these families is among the six original datasets (sst2, dynasent_r2, mnli,
 anli, boolq, winogrande), and none of the held-out data has been looked at beyond label counts and prompt lengths.
 
 ## 2. Models and methods run
@@ -120,10 +120,10 @@ original claim. H3 is reported in every case and never upgrades or downgrades th
 
 ## 7. Code
 
-- Analysis: `analysis/heldout_prereg.py` (`python -m analysis.heldout_prereg` -> `paper/heldout_results.md`,
-  `paper/tables/heldout_records.csv`, `paper/tables/heldout_cells_bh.csv`); builds on `analysis/review_checks.py`
+- Analysis: `analysis/heldout_prereg.py` (`python -m analysis.heldout_prereg` -> `reports/heldout_results.md`,
+  `reports/tables/heldout_records.csv`, `reports/tables/heldout_cells_bh.csv`); builds on `analysis/review_checks.py`
   (peer_p, on_answer, crossfit_splits, AUROC/AURC, bootstrap helpers, BH) and `analysis/paper_tables.py` (run
   selection, weighted AUROC). Tests: `tests/test_heldout_prereg.py`.
 - Tasks: `tasks/paws.py`, `tasks/strategyqa.py`, `tasks/fever.py` (registered in `tasks/__init__.py`); tests:
   `tests/test_heldout_tasks.py` (also pins the VN request hashes of the six original tasks).
-- Runs: `harness/batch.py` (OpenAI, Anthropic), `harness/run.py` (DeepInfra); commands in `paper/heldout_plan.md`.
+- Runs: `harness/batch.py` (OpenAI, Anthropic), `harness/run.py` (DeepInfra); commands in `preregistration/heldout_plan.md`.

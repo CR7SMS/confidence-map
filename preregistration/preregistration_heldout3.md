@@ -1,21 +1,21 @@
 # Pre-registration 3: does a peer's verbalized confidence improve the answerer's task-fitted self-signal stack?
 
 Registered by the git commit that adds this file together with `analysis/heldout3_prereg.py`,
-`tests/test_heldout3_prereg.py`, `docs/heldout3_datasets.md`, the twelve task files and their tests, the power and
-cost code and `paper/heldout3_plan.md`, **before any model call on the twelve new datasets**. Any later change to these
+`tests/test_heldout3_prereg.py`, `preregistration/heldout3_datasets.md`, the twelve task files and their tests, the power and
+cost code and `preregistration/heldout3_plan.md`, **before any model call on the twelve new datasets**. Any later change to these
 definitions is a deviation and will be reported as such next to the results. Results will be reported **whatever the
 outcome**, including null or negative results, in the paper (main text or appendix) and in
-`paper/heldout3_results.md`.
+`reports/heldout3_results.md`.
 
 Registered by commit: **`fabf0f414a0cc8622431280f151efd6b4700c754`** (2026-12-01 18:41 -08:00; this line was added after the commit, so it is the only difference between this file and its registered version)
 
 ## 0. History: why a third test
 
-- **Test 2** (`docs/preregistration_heldout2.md`, registered in commit `c7a0a5191c9917928de60a5473e5faa5a4dc55c9`)
+- **Test 2** (`preregistration/preregistration_heldout2.md`, registered in commit `c7a0a5191c9917928de60a5473e5faa5a4dc55c9`)
   had a primary hypothesis H1 on version (b), the stack with weights frozen from the 9 existing datasets, and H2 on
   version (a), the stack cross-fitted on a labelled half of each new dataset, tested only if H1 was confirmed (fixed
   sequence).
-- **Test 2's outcome** (`paper/heldout2_results.md`): H1 was **not confirmed**, +0.019 [-0.014, +0.053], one-sided
+- **Test 2's outcome** (`reports/heldout2_results.md`): H1 was **not confirmed**, +0.019 [-0.014, +0.053], one-sided
   p 0.14 (53 peer-zone records, 27 cells, 12 datasets). H2 was therefore **not tested**; its estimate, reported
   descriptively, was +0.031 [+0.012, +0.058], p 0.0005. Test 2 is reported as registered: the version-(a) result is
   descriptive there and is never relabelled as confirmed.
@@ -46,7 +46,7 @@ Registered by commit: **`fabf0f414a0cc8622431280f151efd6b4700c754`** (2026-12-01
 Total 11,842 items per model and method. Sample: `Task.load_items(1000, seed=0)` (pools under 1,000 used whole).
 Length filters are applied to the rendered `verbalized_numeric` prompt of every pool row, deterministically, before
 the seed-0 sample. Sources, pinned revisions, conversions, filters, licenses, caveats and the dropped candidates:
-`docs/heldout3_datasets.md`. None of these families is among the 21 datasets already run (the existing nine and
+`preregistration/heldout3_datasets.md`. None of these families is among the 21 datasets already run (the existing nine and
 test 2's twelve). No model has been called on the new datasets; nothing beyond label counts, prompt lengths, simple
 text statistics and a few rendered prompts has been looked at.
 
@@ -147,7 +147,7 @@ percentile CI; one-sided p = (#draws with pooled mean <= 0 + 1) / (#valid draws 
 - Opus is not run (author decision). Adding it would require an amendment committed **before** any call on the new
   datasets.
 
-## 7. Power (from `paper/heldout3_power.md`, before any call)
+## 7. Power (from `reports/heldout3_power.md`, before any call)
 
 No model has been run on the new datasets, so their accuracies (and hence the number of peer-zone pairs) are unknown;
 they are simulated from accuracy templates of the 21 datasets already run. Effect heterogeneity from REML on test 2's
@@ -173,8 +173,8 @@ estimate and CI.
 
 ## 8. Code
 
-- Analysis: `analysis/heldout3_prereg.py` (`python -m analysis.heldout3_prereg` -> `paper/heldout3_results.md`,
-  `paper/tables/heldout3_records.csv`); dataset list `HELDOUT3`; signals, stacks, halves, records, bootstrap and the
+- Analysis: `analysis/heldout3_prereg.py` (`python -m analysis.heldout3_prereg` -> `reports/heldout3_results.md`,
+  `reports/tables/heldout3_records.csv`); dataset list `HELDOUT3`; signals, stacks, halves, records, bootstrap and the
   inconclusive rule are imported from `analysis/heldout2_prereg.py` (test 2, registered) without change. Tests:
   `tests/test_heldout3_prereg.py`.
 - Tasks: `tasks/{proofwriter,logicbench,privacy_qa,medec,bigtom,xcopa,tabfact,equibench,selfaware,scitab,hc3,
@@ -182,4 +182,4 @@ estimate and CI.
   `tests/test_heldout3_tasks.py`.
 - Power and costs: `analysis/heldout3_power.py` (`tests/test_heldout3_power.py`), `analysis/heldout3_costs.py`.
 - Runs: `harness/batch.py` (OpenAI, Anthropic), `scripts/run_heldout3_open_models.ps1` (DeepInfra); commands and
-  costs in `paper/heldout3_plan.md`.
+  costs in `preregistration/heldout3_plan.md`.

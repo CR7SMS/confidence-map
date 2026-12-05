@@ -1,0 +1,491 @@
+section,task,name,kind,n,models,auroc,cov95,usd,calls,dominated
+frontier,banking77,verbalized_numeric,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7207746061075208,0.03,0.09575854000000002,1.0,True
+frontier,banking77,verbalized_categorical,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.62655132994041,0.0,0.19407865000000002,2.0,True
+frontier,banking77,token_logprobs,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7848902129851423,0.133,0.17664138999999998,2.0,True
+frontier,banking77,p_true,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7325138470250885,0.0,0.18782136000000005,2.0,True
+frontier,banking77,llm_judge,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7210496484200575,0.0,0.22261833999999997,2.0,True
+frontier,banking77,adversarial,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.7060146429279022,0.0675,0.385507675,3.0,True
+frontier,banking77,self_consistency,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6875729875811407,0.0,0.5494761624999999,6.0,True
+frontier,banking77,p_true_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7514318119611688,0.07375000000000001,0.1126132375,1.99125,True
+frontier,banking77,verbalized_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6983197928044506,0.0,0.1181599875,1.99125,True
+frontier,banking77,xmodel (a) cheap checker,xmodel,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6582981210845917,0.0,0.11806748000000002,2.0,True
+frontier,banking77,xmodel (c) vote share,xmodel,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8054366624786835,0.0,0.47879270000000007,5.0,True
+frontier,banking77,kNN (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6377542121282913,0.002,0.09575854000000002,1.0,True
+frontier,banking77,kNN (input+answer),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6649193702005792,0.006,0.09575854000000002,1.0,True
+frontier,banking77,kNN other models' labels (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6312494557230883,0.001,0.09575854000000002,1.0,True
+frontier,banking77,stack T0-1call (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7207746061075208,0.03,0.09575854000000002,1.0,True
+frontier,banking77,stack T0 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.801399838110407,0.2,0.2749615,3.0,True
+frontier,banking77,stack T1-xmodel (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8188720582653731,0.196,0.29727043999999997,4.0,True
+frontier,banking77,stack T1-ptrue (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8127497459406593,0.21500000000000002,0.46464422,5.586,True
+frontier,banking77,stack T2 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8292594029550241,0.22999999999999998,0.61381296,7.586,True
+frontier,banking77,stack T3 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8469984131974841,0.21500000000000002,1.56284353,16.186,False
+frontier,banking77,stack T1-xjudge (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8347214377667255,0.2225,0.36292015000000005,4.0,True
+frontier,banking77,stack H-kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6943433131992351,0.036000000000000004,0.09575854000000002,1.0,True
+frontier,banking77,stack T0-1call+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7575862683650894,0.17,0.09575854000000002,1.0,True
+frontier,banking77,stack T0+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8203413257898727,0.20600000000000002,0.2749615,3.0,True
+frontier,banking77,stack T1-xmodel+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8375780136281993,0.201,0.29727043999999997,4.0,False
+frontier,banking77,stack T1-ptrue+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.829247472129984,0.28200000000000003,0.46464422,5.586,True
+frontier,banking77,stack T0-single (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7951823805566467,0.2075,0.061378249999999995,1.0,True
+frontier,banking77,stack T0-single+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8082061334123741,0.22125,0.061378249999999995,1.0,True
+frontier,banking77,stack T0 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7460443250768314,0.10400000000000001,0.2749615,3.0,True
+frontier,banking77,stack T1-xmodel (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7721117679043387,0.086,0.29727043999999997,4.0,True
+frontier,banking77,stack T1-ptrue (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7758546834171323,0.096,0.46464422,5.586,True
+frontier,banking77,stack T2 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7927323298568292,0.073,0.61381296,7.586,True
+frontier,banking77,stack T3 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8148936547188292,0.098,1.56284353,16.186,True
+frontier,banking77,stack T1-xjudge (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7763510123776849,0.07,0.36292015000000005,4.0,True
+frontier,banking77,stack H-kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7133593797588526,0.11700000000000002,0.09575854000000002,1.0,True
+frontier,banking77,stack T0-1call+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7804947489410468,0.183,0.09575854000000002,1.0,False
+frontier,banking77,stack T0+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7872806096776199,0.16999999999999998,0.2749615,3.0,True
+frontier,banking77,stack T1-xmodel+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.810945880367505,0.174,0.29727043999999997,4.0,True
+frontier,banking77,stack T1-ptrue+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8093635583486524,0.263,0.46464422,5.586,True
+frontier,banking77,stack T0-single (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8032701640638051,0.22375,0.061378249999999995,1.0,True
+frontier,banking77,stack T0-single+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.832078649999652,0.2625,0.061378249999999995,1.0,False
+frontier,clinc150,verbalized_numeric,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7684467332316837,0.39699999999999996,0.11958043,1.0,True
+frontier,clinc150,verbalized_categorical,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6793409267332106,0.19,0.2417387,2.0,True
+frontier,clinc150,token_logprobs,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.836849243981959,0.6649999999999999,0.22431415999999998,2.0,False
+frontier,clinc150,p_true,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7730270107712626,0.307,0.23625254,2.0,True
+frontier,clinc150,llm_judge,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8084334217833445,0.5529999999999999,0.26825739000000004,2.0,True
+frontier,clinc150,adversarial,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8236363017839237,0.64125,0.45844133750000005,3.0,True
+frontier,clinc150,self_consistency,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.7004270591055669,0.0,0.6981249875,6.0,True
+frontier,clinc150,p_true_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.815664914089177,0.4275,0.1409377875,1.99375,True
+frontier,clinc150,verbalized_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6663326113334322,0.33499999999999996,0.14652066249999998,1.99375,True
+frontier,clinc150,xmodel (a) cheap checker,xmodel,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6848464178104848,0.0,0.14751177999999998,2.0,True
+frontier,clinc150,xmodel (c) vote share,xmodel,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8776793185677845,0.7839999999999999,0.59790215,5.0,True
+frontier,clinc150,kNN (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5729230087327257,0.047,0.11958043,1.0,True
+frontier,clinc150,kNN (input+answer),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5923318874911118,0.123,0.11958043,1.0,True
+frontier,clinc150,kNN other models' labels (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5199712744309628,0.055999999999999994,0.11958043,1.0,True
+frontier,clinc150,stack T0-1call (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7684467332316837,0.39699999999999996,0.11958043,1.0,True
+frontier,clinc150,stack T0 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8584158788021752,0.692,0.34647243,3.0,False
+frontier,clinc150,stack T1-xmodel (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8723598310411548,0.75,0.37440377999999996,4.0,False
+frontier,clinc150,stack T1-ptrue (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8616705199315543,0.646,0.5841968399999999,5.59,True
+frontier,clinc150,stack T2 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8778129190938596,0.7929999999999999,0.76080515,7.590000000000001,True
+frontier,clinc150,stack T3 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.9105536063655109,0.8390000000000001,1.9371498800000002,16.19,False
+frontier,clinc150,stack T1-xjudge (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8986805496443112,0.7449999999999999,0.44311958749999997,4.0,False
+frontier,clinc150,stack H-kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5871662564360274,0.203,0.11958043,1.0,True
+frontier,clinc150,stack T0-1call+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7487775191688479,0.52,0.11958043,1.0,True
+frontier,clinc150,stack T0+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8519297693873066,0.631,0.34647243,3.0,True
+frontier,clinc150,stack T1-xmodel+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8685401965953075,0.7380000000000001,0.37440377999999996,4.0,True
+frontier,clinc150,stack T1-ptrue+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8581900571518576,0.674,0.5841968399999999,5.59,True
+frontier,clinc150,stack T0-single (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8357211641790262,0.64,0.0750966875,1.0,True
+frontier,clinc150,stack T0-single+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.823097080463113,0.56,0.0750966875,1.0,True
+frontier,clinc150,stack T0 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8081269003977646,0.6169999999999999,0.34647243,3.0,True
+frontier,clinc150,stack T1-xmodel (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8292271136061725,0.7,0.37440377999999996,4.0,True
+frontier,clinc150,stack T1-ptrue (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8269107830555628,0.608,0.5841968399999999,5.59,True
+frontier,clinc150,stack T2 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8428958947852507,0.756,0.76080515,7.590000000000001,True
+frontier,clinc150,stack T3 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8806764904700033,0.7969999999999999,1.9371498800000002,16.19,True
+frontier,clinc150,stack T1-xjudge (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8634289997443731,0.7175,0.44311958749999997,4.0,True
+frontier,clinc150,stack H-kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6352931595319324,0.27399999999999997,0.11958043,1.0,True
+frontier,clinc150,stack T0-1call+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7777437627694873,0.5680000000000001,0.11958043,1.0,False
+frontier,clinc150,stack T0+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8173099710593599,0.6169999999999999,0.34647243,3.0,True
+frontier,clinc150,stack T1-xmodel+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8411778385367874,0.7009999999999998,0.37440377999999996,4.0,True
+frontier,clinc150,stack T1-ptrue+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8313023075798569,0.626,0.5841968399999999,5.59,True
+frontier,clinc150,stack T0-single (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8415907746172222,0.65625,0.0750966875,1.0,False
+frontier,clinc150,stack T0-single+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8399207145786235,0.585,0.0750966875,1.0,True
+frontier,sroie,verbalized_numeric,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6490945646753534,0.11025,0.16325139000000002,1.0,True
+frontier,sroie,verbalized_categorical,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.579302230904094,0.0,0.32775677000000003,2.0,True
+frontier,sroie,token_logprobs,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.79332374793663,0.495,0.2876743600000001,2.0,True
+frontier,sroie,p_true,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5938981644242846,0.0,0.27245887,2.0,True
+frontier,sroie,llm_judge,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5712014320658455,0.0,0.31475833999999997,2.0,True
+frontier,sroie,adversarial,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6277891992614733,0.2084375,0.637361825,3.0,True
+frontier,sroie,self_consistency,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.645869509093214,0.0,0.8011956874999999,6.0,True
+frontier,sroie,p_true_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7131479276496626,0.3290625,0.37979474999999996,5.0,True
+frontier,sroie,verbalized_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5828994726883682,0.03625,0.4033629375,5.0,True
+frontier,sroie,xmodel (a) cheap checker,xmodel,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6994408946600906,0.0,0.19589849000000004,2.0,True
+frontier,sroie,xmodel (c) vote share,xmodel,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8283734283985209,0.7275,0.8162569500000001,5.0,True
+frontier,sroie,kNN (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8190623560233995,0.664,0.16325139000000002,1.0,True
+frontier,sroie,kNN (input+answer),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8187086721986866,0.6587500000000001,0.16325139000000002,1.0,True
+frontier,sroie,kNN other models' labels (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7772399439582698,0.524,0.16325139000000002,1.0,True
+frontier,sroie,stack T0-1call (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6490945646753534,0.11025,0.16325139000000002,1.0,True
+frontier,sroie,stack T0 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8167438240028704,0.6092500000000001,0.45217974,3.0,True
+frontier,sroie,stack T1-xmodel (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8526511541522627,0.6817500000000001,0.48482684000000004,4.0,True
+frontier,sroie,stack T1-ptrue (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8218027573276311,0.6042500000000001,1.02704339,10.4,True
+frontier,sroie,stack T2 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8514215512405462,0.6885,1.21119744,12.4,True
+frontier,sroie,stack T3 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.893959564916327,0.8114999999999999,2.7188659700000004,21.0,True
+frontier,sroie,stack T1-xjudge (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8380103208534477,0.6481250000000001,0.49293875,4.0,True
+frontier,sroie,stack H-kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.850800822426432,0.7144999999999999,0.16325139000000002,1.0,True
+frontier,sroie,stack T0-1call+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8658850481827521,0.7380000000000001,0.16325139000000002,1.0,False
+frontier,sroie,stack T0+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8920994005488195,0.78925,0.45217974,3.0,True
+frontier,sroie,stack T1-xmodel+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.9110092572371139,0.8195,0.48482684000000004,4.0,False
+frontier,sroie,stack T1-ptrue+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8958074937647252,0.78325,1.02704339,10.4,True
+frontier,sroie,stack T0-single (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8338312328401442,0.6387499999999999,0.1185800125,1.0,True
+frontier,sroie,stack T0-single+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8931067541838058,0.7781250000000001,0.1185800125,1.0,False
+frontier,sroie,stack T0 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8068052452045695,0.572,0.45217974,3.0,True
+frontier,sroie,stack T1-xmodel (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8288721702398348,0.527,0.48482684000000004,4.0,True
+frontier,sroie,stack T1-ptrue (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7981290540853266,0.51475,1.02704339,10.4,True
+frontier,sroie,stack T2 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7958775855009133,0.41500000000000004,1.21119744,12.4,True
+frontier,sroie,stack T3 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8363021063647021,0.70975,2.7188659700000004,21.0,True
+frontier,sroie,stack T1-xjudge (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8319935064319993,0.6440625,0.49293875,4.0,True
+frontier,sroie,stack H-kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8394088337985002,0.672,0.16325139000000002,1.0,True
+frontier,sroie,stack T0-1call+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8516277581525105,0.7085000000000001,0.16325139000000002,1.0,True
+frontier,sroie,stack T0+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.857644975649228,0.712,0.45217974,3.0,True
+frontier,sroie,stack T1-xmodel+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8734361471447402,0.712,0.48482684000000004,4.0,True
+frontier,sroie,stack T1-ptrue+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8474629380845172,0.67225,1.02704339,10.4,True
+frontier,sroie,stack T0-single (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.838597036634022,0.6446875,0.1185800125,1.0,True
+frontier,sroie,stack T0-single+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8841445877411751,0.7456250000000001,0.1185800125,1.0,True
+frontier,bfcl,verbalized_numeric,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.5425249968218345,0.749198717948718,0.10791230000000002,1.0,True
+frontier,bfcl,verbalized_categorical,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6807658858895285,0.749198717948718,0.21860773750000004,2.0,True
+frontier,bfcl,token_logprobs,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8846314833936116,0.9479368882957211,0.20265655000000002,2.0,True
+frontier,bfcl,p_true,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.5235808746557109,0.749198717948718,0.1890952125,2.0,True
+frontier,bfcl,llm_judge,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.5776284270886175,0.749198717948718,0.22843172500000003,2.0,True
+frontier,bfcl,adversarial,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6315432443650847,0.749198717948718,0.37318202500000003,2.9987500000000002,True
+frontier,bfcl,self_consistency,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8262447002310165,0.9124479293051848,0.5817599875,6.0,True
+frontier,bfcl,p_true_bc,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6867993792297722,0.7087108037423495,0.12197970000000001,2.558333333333333,True
+frontier,bfcl,verbalized_bc,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.5975067075889762,0.6655982905982906,0.12961713333333333,2.558333333333333,True
+frontier,bfcl,xmodel (a) cheap checker,xmodel,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.7232583191081229,0.9337413046995066,0.1327068,2.0,True
+frontier,bfcl,xmodel (c) vote share,xmodel,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8615231014062067,0.9510914624282132,0.43164920000000007,4.0,True
+frontier,bfcl,kNN (input),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.5233035024720157,0.749987361481841,0.10791230000000002,1.0,True
+frontier,bfcl,kNN (input+answer),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.5435634854341658,0.7673375192105476,0.10791230000000002,1.0,True
+frontier,bfcl,kNN other models' labels (input),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.46532442656726125,0.749198717948718,0.10791230000000002,1.0,True
+frontier,bfcl,stack T0-1call (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.5454804148494548,0.749198717948718,0.10791230000000002,1.0,True
+frontier,bfcl,stack T0 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.7878194563090775,0.9487255318288441,0.31335198750000004,3.0,True
+frontier,bfcl,stack T1-xmodel (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.7870224923205527,0.9621324718919356,0.3381464875,4.0,True
+frontier,bfcl,stack T1-ptrue (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.7905349221467004,0.943993670630106,0.5054959250000001,6.3374999999999995,True
+frontier,bfcl,stack T2 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.7904460456192421,0.9613438283588126,0.6508098500000001,8.337499999999999,True
+frontier,bfcl,stack T3 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8562872812285206,0.9566119671600744,1.6888696625000001,17.33625,True
+frontier,bfcl,stack H-kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6399310211649083,0.7547192226805792,0.10791230000000002,1.0,False
+frontier,bfcl,stack T0-1call+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6273688792944243,0.75235329208121,0.10791230000000002,1.0,True
+frontier,bfcl,stack T0+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8425378232491594,0.9227002952357842,0.31335198750000004,3.0,True
+frontier,bfcl,stack T1-xmodel+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8419981769088111,0.9558233236269513,0.3381464875,4.0,True
+frontier,bfcl,stack T1-ptrue+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8394675181817299,0.9234889387689073,0.5054959250000001,6.3374999999999995,True
+frontier,bfcl,stack T0-single (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.8480265556448127,0.9600252096308878,0.05962009999999999,1.0,True
+frontier,bfcl,stack T0-single+kNN (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.8958821021493346,0.9610767343417187,0.05962009999999999,1.0,True
+frontier,bfcl,stack T0 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8700096913301207,0.946359601229475,0.31335198750000004,3.0,True
+frontier,bfcl,stack T1-xmodel (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8789403727160101,0.9644984024913047,0.3381464875,4.0,True
+frontier,bfcl,stack T1-ptrue (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8390834428856474,0.946359601229475,0.5054959250000001,6.3374999999999995,True
+frontier,bfcl,stack T2 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8721693392314254,0.9621324718919356,0.6508098500000001,8.337499999999999,True
+frontier,bfcl,stack T3 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.9096366960480571,0.9629211154250586,1.6888696625000001,17.33625,True
+frontier,bfcl,stack H-kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6010794438298293,0.7547192226805792,0.10791230000000002,1.0,True
+frontier,bfcl,stack T0-1call+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6227601513531932,0.7547192226805792,0.10791230000000002,1.0,True
+frontier,bfcl,stack T0+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8316630512627099,0.943205027096983,0.31335198750000004,3.0,True
+frontier,bfcl,stack T1-xmodel+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8451289582588233,0.9660756895575507,0.3381464875,4.0,True
+frontier,bfcl,stack T1-ptrue+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.8050974257813387,0.9471482447625981,0.5054959250000001,6.3374999999999995,True
+frontier,bfcl,stack T0-single (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.9106103274584633,0.9610767343417187,0.05962009999999999,1.0,True
+frontier,bfcl,stack T0-single+kNN (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.9249506855170216,0.9463553883900887,0.05962009999999999,1.0,False
+frontier,humanevalplus,verbalized_numeric,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5509406992339323,0.0,0.1446523803680982,1.0,True
+frontier,humanevalplus,verbalized_categorical,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6236626788833556,0.0,0.2909400858895706,2.0,True
+frontier,humanevalplus,token_logprobs,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7527570424562906,0.34233128834355825,0.25965049079754604,2.0,True
+frontier,humanevalplus,p_true,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.619588022169977,0.0,0.20970309202453988,2.0024539877300613,True
+frontier,humanevalplus,llm_judge,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6458833332916039,0.0,0.24843932515337422,2.0012269938650307,True
+frontier,humanevalplus,adversarial,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6493955313692156,0.29815950920245393,0.38860914110429445,2.9975460122699387,True
+frontier,humanevalplus,self_consistency,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.826480056576673,0.3116564417177914,0.8499332536725391,6.0,True
+frontier,humanevalplus,p_true_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7595208154125637,0.36809815950920244,0.13042377300613497,1.9953987730061349,False
+frontier,humanevalplus,verbalized_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6884286829842925,0.16411042944785276,0.13845743865030677,1.9953987730061349,True
+frontier,humanevalplus,xmodel (a) cheap checker,xmodel,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.7302670297538718,0.22085889570552147,0.1684036656441718,2.0,False
+frontier,humanevalplus,xmodel (c) vote share,xmodel,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.9295519941107346,0.7346625766871165,0.7232619018404909,5.0,False
+frontier,humanevalplus,kNN (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5756261861780658,0.10920245398773007,0.1446523803680982,1.0,True
+frontier,humanevalplus,kNN (input+answer),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5914175527897333,0.10429447852760738,0.1446523803680982,1.0,True
+frontier,humanevalplus,kNN other models' labels (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5599305598328155,0.046625766871165646,0.1446523803680982,1.0,True
+frontier,humanevalplus,stack T0-1call (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5548239191885809,0.0,0.1446523803680982,1.0,True
+frontier,humanevalplus,stack T0 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7171169452101782,0.30184049079754605,0.40593819631901845,3.0,True
+frontier,humanevalplus,stack T1-xmodel (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7491548135239864,0.38404907975460123,0.42743750920245394,4.0,True
+frontier,humanevalplus,stack T1-ptrue (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7992040419897563,0.40613496932515336,0.5482698527607363,5.595092024539878,True
+frontier,humanevalplus,stack T2 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8147636891930125,0.4049079754601227,0.6735561104294479,7.596319018404908,True
+frontier,humanevalplus,stack T3 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.887420374863232,0.6662576687116564,2.1799039530590427,17.593865030674845,True
+frontier,humanevalplus,stack T1-xjudge (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8435887897607822,0.5475460122699386,0.3800145027645233,4.0,True
+frontier,humanevalplus,stack H-kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5271107476483416,0.11901840490797547,0.1446523803680982,1.0,True
+frontier,humanevalplus,stack T0-1call+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5682111056862936,0.1177914110429448,0.1446523803680982,1.0,True
+frontier,humanevalplus,stack T0+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7488899098395339,0.3276073619631902,0.40593819631901845,3.0,True
+frontier,humanevalplus,stack T1-xmodel+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7829811396623427,0.41595092024539876,0.42743750920245394,4.0,True
+frontier,humanevalplus,stack T1-ptrue+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8118987759942649,0.40736196319018403,0.5482698527607363,5.595092024539878,False
+frontier,humanevalplus,stack T0-single (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5681431378771604,0.200920245398773,0.11054866564417178,1.0,True
+frontier,humanevalplus,stack T0-single+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6429152304462455,0.30368098159509205,0.11054866564417178,1.0,True
+frontier,humanevalplus,stack T0 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.755505913969072,0.38404907975460123,0.40593819631901845,3.0,True
+frontier,humanevalplus,stack T1-xmodel (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.792644066126021,0.4331288343558282,0.42743750920245394,4.0,False
+frontier,humanevalplus,stack T1-ptrue (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.795403043072216,0.4404907975460123,0.5482698527607363,5.595092024539878,True
+frontier,humanevalplus,stack T2 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8198996832741194,0.5006134969325153,0.6735561104294479,7.596319018404908,True
+frontier,humanevalplus,stack T3 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8892244386357169,0.660122699386503,2.1799039530590427,17.593865030674845,True
+frontier,humanevalplus,stack T1-xjudge (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8553586760983378,0.6058282208588958,0.3800145027645233,4.0,False
+frontier,humanevalplus,stack H-kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5853979076061784,0.1496932515337423,0.1446523803680982,1.0,True
+frontier,humanevalplus,stack T0-1call+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6252609731121009,0.1460122699386503,0.1446523803680982,1.0,False
+frontier,humanevalplus,stack T0+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7608502093562244,0.3079754601226994,0.40593819631901845,3.0,False
+frontier,humanevalplus,stack T1-xmodel+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7869640112602518,0.39877300613496935,0.42743750920245394,4.0,True
+frontier,humanevalplus,stack T1-ptrue+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7866795669660331,0.4380368098159509,0.5482698527607363,5.595092024539878,True
+frontier,humanevalplus,stack T0-single (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6426815829325229,0.27300613496932513,0.11054866564417178,1.0,True
+frontier,humanevalplus,stack T0-single+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6776930725915689,0.35889570552147243,0.11054866564417178,1.0,False
+frontier,mbppplus,verbalized_numeric,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5391673646733034,0.0,0.04288618829787234,1.0,True
+frontier,mbppplus,verbalized_categorical,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6352230947355189,0.0,0.08559007606382979,2.0,True
+frontier,mbppplus,token_logprobs,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.725045927505973,0.05954787234042554,0.07130082074468085,2.0,False
+frontier,mbppplus,p_true,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6412104041788755,0.0,0.0672972369680851,2.0052393617021274,True
+frontier,mbppplus,llm_judge,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6417038292648741,0.0,0.09195924920212767,2.003909574468085,True
+frontier,mbppplus,adversarial,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5879018124699765,0.0,0.1524772640957447,2.9980851063829785,True
+frontier,mbppplus,self_consistency,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7707474806616689,0.0,0.2167625154255319,6.0,True
+frontier,mbppplus,p_true_bc,single,1,"[""Qwen3-30B""]",0.7446192052980133,0.0,0.11170220000000002,1.995,False
+frontier,mbppplus,verbalized_bc,single,1,"[""Qwen3-30B""]",0.6557671081677704,0.035,0.1200029,1.995,True
+frontier,mbppplus,xmodel (a) cheap checker,xmodel,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7584353502193238,0.0,0.05228945035460992,2.0,False
+frontier,mbppplus,xmodel (c) vote share,xmodel,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.8683128444999862,0.0,0.17154475319148935,4.0,False
+frontier,mbppplus,kNN (input),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5160716038796206,0.00449468085106383,0.04288618829787234,1.0,True
+frontier,mbppplus,kNN (input+answer),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5313813015693167,0.012819148936170213,0.04288618829787234,1.0,True
+frontier,mbppplus,kNN other models' labels (input),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.483122221295207,0.0013297872340425532,0.04288618829787234,1.0,True
+frontier,mbppplus,stack T0-1call (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5504436818545193,0.0,0.04288618829787234,1.0,True
+frontier,mbppplus,stack T0 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7817671742030907,0.09308510638297873,0.1140047085106383,3.0,True
+frontier,mbppplus,stack T1-xmodel (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8245930596102882,0.17824468085106382,0.12849207553191488,4.0,False
+frontier,mbppplus,stack T1-ptrue (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8122205201539545,0.12875,0.20560239468085106,5.987739361702128,True
+frontier,mbppplus,stack T2 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8418737739491395,0.1932978723404255,0.26916282260638297,7.991648936170213,True
+frontier,mbppplus,stack T3 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8807223271831488,0.35968085106382974,0.6668014234042554,16.989734042553188,False
+frontier,mbppplus,stack T1-xjudge (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8203306405268743,0.10343085106382979,0.20885784186652026,4.0,True
+frontier,mbppplus,stack H-kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5455451290174184,0.00625,0.04288618829787234,1.0,True
+frontier,mbppplus,stack T0-1call+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5685013020514712,0.00625,0.04288618829787234,1.0,True
+frontier,mbppplus,stack T0+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7684699602580459,0.062154255319148935,0.1140047085106383,3.0,True
+frontier,mbppplus,stack T1-xmodel+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8156763953892963,0.15438829787234043,0.12849207553191488,4.0,True
+frontier,mbppplus,stack T1-ptrue+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7977722285055973,0.15005319148936172,0.20560239468085106,5.987739361702128,True
+frontier,mbppplus,stack T0-single (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5829139494397647,0.031914893617021274,0.0584278375,1.0,True
+frontier,mbppplus,stack T0-single+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6072463270536428,0.037553191489361704,0.0584278375,1.0,True
+frontier,mbppplus,stack T0 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7704126489007637,0.11861702127659574,0.1140047085106383,3.0,True
+frontier,mbppplus,stack T1-xmodel (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8115771628335102,0.2059042553191489,0.12849207553191488,4.0,True
+frontier,mbppplus,stack T1-ptrue (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8027205922100853,0.14239361702127662,0.20560239468085106,5.987739361702128,True
+frontier,mbppplus,stack T2 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8347174071394481,0.18223404255319148,0.26916282260638297,7.991648936170213,True
+frontier,mbppplus,stack T3 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8512327493756474,0.3271010638297872,0.6668014234042554,16.989734042553188,True
+frontier,mbppplus,stack T1-xjudge (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8142114265021687,0.16215425531914893,0.20885784186652026,4.0,True
+frontier,mbppplus,stack H-kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5591236719093482,0.0013297872340425532,0.04288618829787234,1.0,True
+frontier,mbppplus,stack T0-1call+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5804422617566674,0.0,0.04288618829787234,1.0,False
+frontier,mbppplus,stack T0+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.754407076288471,0.04337765957446808,0.1140047085106383,3.0,True
+frontier,mbppplus,stack T1-xmodel+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8029199548269932,0.14178191489361702,0.12849207553191488,4.0,True
+frontier,mbppplus,stack T1-ptrue+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7822054482640701,0.02771276595744681,0.20560239468085106,5.987739361702128,True
+frontier,mbppplus,stack T0-single (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6011835523894713,0.038404255319148935,0.0584278375,1.0,True
+frontier,mbppplus,stack T0-single+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6250865502444518,0.06066489361702128,0.0584278375,1.0,False
+frontier,rewardbench,verbalized_numeric,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6194558800706113,0.159,0.09487805,1.0,True
+frontier,rewardbench,verbalized_categorical,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5494719293861511,0.0,0.19229775000000002,2.0,True
+frontier,rewardbench,token_logprobs,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6691384161977121,0.176,0.17469959000000002,2.0,True
+frontier,rewardbench,p_true,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6188579075227625,0.08499999999999999,0.18688487,2.0,True
+frontier,rewardbench,llm_judge,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7167394319287543,0.21400000000000002,0.22941326000000004,2.0,True
+frontier,rewardbench,adversarial,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6756237116551497,0.365,0.39241047500000004,3.0,True
+frontier,rewardbench,self_consistency,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6047004989764523,0.0,0.5414512875,6.0,True
+frontier,rewardbench,p_true_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.653993160065619,0.275,0.11561777499999998,2.0,True
+frontier,rewardbench,verbalized_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5944894471515648,0.06875,0.1216908375,2.0,True
+frontier,rewardbench,xmodel (a) cheap checker,xmodel,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5547591143744348,0.0,0.1173729,2.0,True
+frontier,rewardbench,xmodel (c) vote share,xmodel,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7584602333824532,0.0,0.47439025000000007,5.0,True
+frontier,rewardbench,kNN (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5724019291640747,0.079,0.09487805,1.0,True
+frontier,rewardbench,kNN (input+answer),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5378676726545395,0.061,0.09487805,1.0,True
+frontier,rewardbench,kNN other models' labels (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5436926412703726,0.094,0.09487805,1.0,True
+frontier,rewardbench,stack T0-1call (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6194558800706113,0.159,0.09487805,1.0,True
+frontier,rewardbench,stack T0 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6515524007628037,0.221,0.27211928999999996,3.0,True
+frontier,rewardbench,stack T1-xmodel (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7467301547890743,0.29700000000000004,0.29461413999999997,4.0,True
+frontier,rewardbench,stack T1-ptrue (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6877369460415795,0.34199999999999997,0.4662024999999999,5.6,True
+frontier,rewardbench,stack T2 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8033542706124888,0.45600000000000007,0.6232325599999999,7.6,True
+frontier,rewardbench,stack T3 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8701604867681153,0.664,1.5697652200000003,16.2,False
+frontier,rewardbench,stack T1-xjudge (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8208076822738439,0.43999999999999995,0.34591761249999997,4.0,False
+frontier,rewardbench,stack H-kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5827113568841369,0.233,0.09487805,1.0,True
+frontier,rewardbench,stack T0-1call+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6227359588858641,0.28700000000000003,0.09487805,1.0,True
+frontier,rewardbench,stack T0+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6834471462262159,0.323,0.27211928999999996,3.0,True
+frontier,rewardbench,stack T1-xmodel+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7604199430087432,0.321,0.29461413999999997,4.0,False
+frontier,rewardbench,stack T1-ptrue+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6928044614231761,0.321,0.4662024999999999,5.6,True
+frontier,rewardbench,stack T0-single (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7008798068668255,0.27125,0.06189443749999999,1.0,True
+frontier,rewardbench,stack T0-single+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7072650780330985,0.32875,0.06189443749999999,1.0,True
+frontier,rewardbench,stack T0 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6832060803061353,0.25,0.27211928999999996,3.0,True
+frontier,rewardbench,stack T1-xmodel (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.71066904912641,0.20900000000000002,0.29461413999999997,4.0,True
+frontier,rewardbench,stack T1-ptrue (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6948588535503839,0.31199999999999994,0.4662024999999999,5.6,True
+frontier,rewardbench,stack T2 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7433385379031232,0.305,0.6232325599999999,7.6,True
+frontier,rewardbench,stack T3 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8028080992401998,0.51,1.5697652200000003,16.2,True
+frontier,rewardbench,stack T1-xjudge (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8133664257103715,0.5349999999999999,0.34591761249999997,4.0,True
+frontier,rewardbench,stack H-kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6093996221870064,0.177,0.09487805,1.0,True
+frontier,rewardbench,stack T0-1call+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6650711668729734,0.359,0.09487805,1.0,False
+frontier,rewardbench,stack T0+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.706568566566246,0.40499999999999997,0.27211928999999996,3.0,True
+frontier,rewardbench,stack T1-xmodel+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7368877347518257,0.4029999999999999,0.29461413999999997,4.0,True
+frontier,rewardbench,stack T1-ptrue+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7109331798359877,0.389,0.4662024999999999,5.6,True
+frontier,rewardbench,stack T0-single (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7255869391614601,0.29000000000000004,0.06189443749999999,1.0,True
+frontier,rewardbench,stack T0-single+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7318178967432534,0.4275,0.06189443749999999,1.0,False
+frontier,rewardbench-flip,verbalized_numeric,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6360390191858346,0.10400000000000001,0.09487558000000001,1.0,True
+frontier,rewardbench-flip,verbalized_categorical,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5503360855125141,0.0,0.19229632000000002,2.0,True
+frontier,rewardbench-flip,token_logprobs,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.671060153921326,0.124,0.1746918,2.0,True
+frontier,rewardbench-flip,p_true,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6362722008442836,0.089,0.18687964999999998,2.0,True
+frontier,rewardbench-flip,llm_judge,single,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7046190094324146,0.298,0.22936351,2.0,True
+frontier,rewardbench-flip,adversarial,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.7063268366314602,0.27875,0.3928081875,3.0,True
+frontier,rewardbench-flip,self_consistency,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""gpt-4.1-mini""]",0.6030291855899004,0.0,0.541453275,6.0,True
+frontier,rewardbench-flip,p_true_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6913032057762165,0.26125,0.11561510000000001,2.0,True
+frontier,rewardbench-flip,verbalized_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6565730539574461,0.06625,0.12168535,2.0,True
+frontier,rewardbench-flip,xmodel (a) cheap checker,xmodel,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6327154156035322,0.0,0.1173729,2.0,True
+frontier,rewardbench-flip,xmodel (c) vote share,xmodel,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7957999974613927,0.0,0.47437789999999996,5.0,True
+frontier,rewardbench-flip,kNN (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5610575839529329,0.01,0.09487558000000001,1.0,True
+frontier,rewardbench-flip,kNN (input+answer),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5259485981035021,0.062,0.09487558000000001,1.0,True
+frontier,rewardbench-flip,kNN other models' labels (input),history,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.549219690289296,0.018,0.09487558000000001,1.0,True
+frontier,rewardbench-flip,stack T0-1call (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6360390191858346,0.10400000000000001,0.09487558000000001,1.0,True
+frontier,rewardbench-flip,stack T0 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6646760479235897,0.199,0.27211254,3.0,True
+frontier,rewardbench-flip,stack T1-xmodel (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7259951713780388,0.27399999999999997,0.29460986000000006,4.0,True
+frontier,rewardbench-flip,stack T1-ptrue (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6976962955249235,0.14900000000000002,0.46619141000000003,5.6,True
+frontier,rewardbench-flip,stack T2 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7839156351141456,0.352,0.62317666,7.6,True
+frontier,rewardbench-flip,stack T3 (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8409820868056466,0.534,1.5700146700000002,16.2,False
+frontier,rewardbench-flip,stack T1-xjudge (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8055718274652005,0.3875,0.34611757500000007,4.0,True
+frontier,rewardbench-flip,stack H-kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5484529463086736,0.049999999999999996,0.09487558000000001,1.0,True
+frontier,rewardbench-flip,stack T0-1call+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6193233293233679,0.21600000000000003,0.09487558000000001,1.0,True
+frontier,rewardbench-flip,stack T0+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6805684581287169,0.35500000000000004,0.27211254,3.0,True
+frontier,rewardbench-flip,stack T1-xmodel+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7403606120471131,0.302,0.29460986000000006,4.0,True
+frontier,rewardbench-flip,stack T1-ptrue+kNN (within),stack-within,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7013820659021894,0.26799999999999996,0.46619141000000003,5.6,True
+frontier,rewardbench-flip,stack T0-single (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6890558257177863,0.20375,0.0618856875,1.0,True
+frontier,rewardbench-flip,stack T0-single+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7032036861982662,0.35625,0.0618856875,1.0,True
+frontier,rewardbench-flip,stack T0 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7014014378468246,0.20600000000000002,0.27211254,3.0,True
+frontier,rewardbench-flip,stack T1-xmodel (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7382088671570071,0.261,0.29460986000000006,4.0,True
+frontier,rewardbench-flip,stack T1-ptrue (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7194560420701677,0.24900000000000003,0.46619141000000003,5.6,True
+frontier,rewardbench-flip,stack T2 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7649632115070593,0.31200000000000006,0.62317666,7.6,True
+frontier,rewardbench-flip,stack T3 (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.8264525503258732,0.567,1.5700146700000002,16.2,True
+frontier,rewardbench-flip,stack T1-xjudge (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.818116781797641,0.4225,0.34611757500000007,4.0,False
+frontier,rewardbench-flip,stack H-kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.5707949606850095,0.095,0.09487558000000001,1.0,True
+frontier,rewardbench-flip,stack T0-1call+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.6469864548368893,0.264,0.09487558000000001,1.0,False
+frontier,rewardbench-flip,stack T0+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.701970619215106,0.368,0.27211254,3.0,True
+frontier,rewardbench-flip,stack T1-xmodel+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.747422430727933,0.366,0.29460986000000006,4.0,False
+frontier,rewardbench-flip,stack T1-ptrue+kNN (loto),stack-loto,5,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B"", ""gpt-4.1-mini""]",0.7224111940290254,0.337,0.46619141000000003,5.6,True
+frontier,rewardbench-flip,stack T0-single (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7169714168968284,0.23875,0.0618856875,1.0,False
+frontier,rewardbench-flip,stack T0-single+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7139860699956897,0.38125,0.0618856875,1.0,True
+frontier,bc5cdr,verbalized_numeric,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5977194634149451,0.0,0.07641685000000001,1.0,True
+frontier,bc5cdr,verbalized_categorical,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6398931097171093,0.0,0.1529225875,2.0,True
+frontier,bc5cdr,token_logprobs,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7009852013323217,0.000625,0.1406386375,2.0,True
+frontier,bc5cdr,p_true,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6129260203665379,0.0,0.13461185,2.0,True
+frontier,bc5cdr,llm_judge,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6417815919709906,0.0,0.1697040375,2.0,True
+frontier,bc5cdr,adversarial,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6586382076842662,0.0,0.2613136333333333,3.0,True
+frontier,bc5cdr,self_consistency,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7212407485456683,0.0,0.33645988333333327,6.0,True
+frontier,bc5cdr,p_true_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6802570971130192,0.0025,0.20497851250000002,3.0,True
+frontier,bc5cdr,verbalized_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6134675727245165,0.0,0.2169302,3.0,True
+frontier,bc5cdr,xmodel (a) cheap checker,xmodel,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6858077002994286,0.0,0.10787035000000002,2.0,True
+frontier,bc5cdr,xmodel (c) vote share,xmodel,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7751527518206791,0.0,0.30566740000000003,4.0,True
+frontier,bc5cdr,kNN (input),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6570169771466212,0.001875,0.07641685000000001,1.0,True
+frontier,bc5cdr,kNN (input+answer),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6515126413926146,0.0025,0.07641685000000001,1.0,True
+frontier,bc5cdr,kNN other models' labels (input),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6241722107965966,0.0043749999999999995,0.07641685000000001,1.0,True
+frontier,bc5cdr,stack T0-1call (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5977194634149451,0.0,0.07641685000000001,1.0,True
+frontier,bc5cdr,stack T0 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7726695764306745,0.00125,0.21714437500000003,3.0,True
+frontier,bc5cdr,stack T1-xmodel (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7927439072687512,0.000625,0.24859787500000005,4.0,True
+frontier,bc5cdr,stack T1-ptrue (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7908507224070563,0.010625,0.5444143874999999,8.0,True
+frontier,bc5cdr,stack T2 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8108235554939244,0.003125,0.6691550749999999,10.0,False
+frontier,bc5cdr,stack T3 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.826806296282907,0.016875,1.2177532125000001,17.25,False
+frontier,bc5cdr,stack T1-xjudge (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8053572152340748,0.00125,0.4246577500000001,4.0,False
+frontier,bc5cdr,stack H-kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6483987541031303,0.00125,0.07641685000000001,1.0,True
+frontier,bc5cdr,stack T0-1call+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6852427393046292,0.005625,0.07641685000000001,1.0,True
+frontier,bc5cdr,stack T0+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.780431883811642,0.003125,0.21714437500000003,3.0,False
+frontier,bc5cdr,stack T1-xmodel+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8011850780053311,0.005,0.24859787500000005,4.0,False
+frontier,bc5cdr,stack T1-ptrue+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7940235564548985,0.010625,0.5444143874999999,8.0,True
+frontier,bc5cdr,stack T0-single (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6780173752469097,0.00125,0.08853133749999999,1.0,True
+frontier,bc5cdr,stack T0-single+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7124194650925791,0.02,0.08853133749999999,1.0,True
+frontier,bc5cdr,stack T0 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7489332580384186,0.000625,0.21714437500000003,3.0,True
+frontier,bc5cdr,stack T1-xmodel (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7842631627180201,0.000625,0.24859787500000005,4.0,True
+frontier,bc5cdr,stack T1-ptrue (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7681391240666604,0.003125,0.5444143874999999,8.0,True
+frontier,bc5cdr,stack T2 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7961000838163417,0.0037500000000000003,0.6691550749999999,10.0,True
+frontier,bc5cdr,stack T3 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.8208742798735268,0.006875,1.2177532125000001,17.25,True
+frontier,bc5cdr,stack T1-xjudge (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7735138242197345,0.00375,0.4246577500000001,4.0,True
+frontier,bc5cdr,stack H-kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6498663097500395,0.005625,0.07641685000000001,1.0,True
+frontier,bc5cdr,stack T0-1call+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6936088394713367,0.011250000000000001,0.07641685000000001,1.0,False
+frontier,bc5cdr,stack T0+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.762121763371088,0.00875,0.21714437500000003,3.0,True
+frontier,bc5cdr,stack T1-xmodel+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7947208659292668,0.006875000000000001,0.24859787500000005,4.0,True
+frontier,bc5cdr,stack T1-ptrue+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7784094929748078,0.004375,0.5444143874999999,8.0,True
+frontier,bc5cdr,stack T0-single (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6936748251409608,0.00125,0.08853133749999999,1.0,True
+frontier,bc5cdr,stack T0-single+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7150298771082025,0.013125000000000001,0.08853133749999999,1.0,False
+frontier,mtbench_human,verbalized_numeric,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5979997297109104,0.0,0.058920125,1.0,False
+frontier,mtbench_human,verbalized_categorical,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5382697821283178,0.0,0.118929025,2.0,True
+frontier,mtbench_human,token_logprobs,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6675156664830266,0.0175,0.108859525,2.0,True
+frontier,mtbench_human,p_true,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6129513624247769,0.0,0.1161367625,2.0,True
+frontier,mtbench_human,llm_judge,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6660624646070499,0.0,0.14081976250000003,2.0,True
+frontier,mtbench_human,adversarial,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6121713545227466,0.0,0.19412473333333335,3.0,True
+frontier,mtbench_human,self_consistency,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.5547493892916,0.0,0.27352656666666664,6.0,True
+frontier,mtbench_human,p_true_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6610356283631543,0.11750000000000001,0.12365369999999999,1.99875,True
+frontier,mtbench_human,verbalized_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.639668691955464,0.0525,0.12972041249999997,1.99875,True
+frontier,mtbench_human,xmodel (a) cheap checker,xmodel,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6544583176118067,0.0,0.085776775,2.0,True
+frontier,mtbench_human,xmodel (c) vote share,xmodel,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6875344468476365,0.0,0.23568050000000001,4.0,True
+frontier,mtbench_human,kNN (input),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5094174883658644,0.007500000000000001,0.058920125,1.0,True
+frontier,mtbench_human,kNN (input+answer),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5031567614720526,0.0025,0.058920125,1.0,True
+frontier,mtbench_human,kNN other models' labels (input),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.4781282323061932,0.00625,0.058920125,1.0,True
+frontier,mtbench_human,stack T0-1call (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5979997297109104,0.0,0.058920125,1.0,False
+frontier,mtbench_human,stack T0 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6344354348017981,0.09,0.16886842500000002,3.0,True
+frontier,mtbench_human,stack T1-xmodel (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7073780634403282,0.09624999999999999,0.195725075,4.0,True
+frontier,mtbench_human,stack T1-ptrue (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6706883859904563,0.08,0.3616189250000001,5.9975000000000005,True
+frontier,mtbench_human,stack T2 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7295735695159441,0.11375,0.4703752125,7.9975000000000005,True
+frontier,mtbench_human,stack T3 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7346403428047175,0.16375,0.8965017624999999,15.247499999999999,True
+frontier,mtbench_human,stack T1-xjudge (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7473928514720587,0.265,0.368915825,4.0,True
+frontier,mtbench_human,stack H-kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5127501202998971,0.0025,0.058920125,1.0,True
+frontier,mtbench_human,stack T0-1call+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5557074353860996,0.00875,0.058920125,1.0,True
+frontier,mtbench_human,stack T0+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6210447466617947,0.03875,0.16886842500000002,3.0,True
+frontier,mtbench_human,stack T1-xmodel+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6977029016054064,0.0575,0.195725075,4.0,True
+frontier,mtbench_human,stack T1-ptrue+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6619465591416172,0.055,0.3616189250000001,5.9975000000000005,True
+frontier,mtbench_human,stack T0-single (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6836556386453433,0.06875,0.06594993750000001,1.0,True
+frontier,mtbench_human,stack T0-single+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6727629260247331,0.045000000000000005,0.06594993750000001,1.0,True
+frontier,mtbench_human,stack T0 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6698370079929389,0.07375,0.16886842500000002,3.0,True
+frontier,mtbench_human,stack T1-xmodel (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7376435736803268,0.09,0.195725075,4.0,False
+frontier,mtbench_human,stack T1-ptrue (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7029324761680871,0.125,0.3616189250000001,5.9975000000000005,True
+frontier,mtbench_human,stack T2 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7537646652929282,0.14500000000000002,0.4703752125,7.9975000000000005,True
+frontier,mtbench_human,stack T3 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7620562545289349,0.22625,0.8965017624999999,15.247499999999999,False
+frontier,mtbench_human,stack T1-xjudge (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7571222109975568,0.23125,0.368915825,4.0,False
+frontier,mtbench_human,stack H-kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5025352675986746,0.0025,0.058920125,1.0,True
+frontier,mtbench_human,stack T0-1call+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5842866097407993,0.02375,0.058920125,1.0,True
+frontier,mtbench_human,stack T0+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6389813173843254,0.07250000000000001,0.16886842500000002,3.0,True
+frontier,mtbench_human,stack T1-xmodel+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7090742115339188,0.07,0.195725075,4.0,True
+frontier,mtbench_human,stack T1-ptrue+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6786290668597755,0.10124999999999999,0.3616189250000001,5.9975000000000005,True
+frontier,mtbench_human,stack T0-single (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7128895415194667,0.09625,0.06594993750000001,1.0,False
+frontier,mtbench_human,stack T0-single+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6729757892813109,0.06625,0.06594993750000001,1.0,True
+frontier,mtbench_human-flip,verbalized_numeric,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6443334375165912,0.0,0.0589206875,1.0,False
+frontier,mtbench_human-flip,verbalized_categorical,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5299303701475708,0.0,0.11892818749999999,2.0,True
+frontier,mtbench_human-flip,token_logprobs,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7005194720509235,0.14250000000000002,0.1088364875,2.0,True
+frontier,mtbench_human-flip,p_true,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6397479827784934,0.07875,0.1161344375,2.0,True
+frontier,mtbench_human-flip,llm_judge,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6828574165631041,0.0,0.14162505,2.0,True
+frontier,mtbench_human-flip,adversarial,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.679193411781091,0.19166666666666665,0.19408498333333335,3.0,True
+frontier,mtbench_human-flip,self_consistency,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.5363256291101227,0.0,0.27348408333333335,6.0,True
+frontier,mtbench_human-flip,p_true_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6605995110796924,0.09500000000000001,0.12375736250000002,2.0,True
+frontier,mtbench_human-flip,verbalized_bc,single,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6193888381353296,0.055,0.129831675,2.0,True
+frontier,mtbench_human-flip,xmodel (a) cheap checker,xmodel,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6225217659881811,0.0,0.085772025,2.0,True
+frontier,mtbench_human-flip,xmodel (c) vote share,xmodel,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6637906168008249,0.0,0.23568275,4.0,True
+frontier,mtbench_human-flip,kNN (input),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.4848238245803437,0.008749999999999999,0.0589206875,1.0,True
+frontier,mtbench_human-flip,kNN (input+answer),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.48717190765488083,0.0025,0.0589206875,1.0,True
+frontier,mtbench_human-flip,kNN other models' labels (input),history,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5033221399875354,0.00875,0.0589206875,1.0,True
+frontier,mtbench_human-flip,stack T0-1call (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6443334375165912,0.0,0.0589206875,1.0,False
+frontier,mtbench_human-flip,stack T0 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7210648511648826,0.1325,0.1688439875,3.0,False
+frontier,mtbench_human-flip,stack T1-xmodel (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7304939766939144,0.12375,0.195695325,4.0,False
+frontier,mtbench_human-flip,stack T1-ptrue (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7232952755828647,0.25375000000000003,0.3618054,6.0,True
+frontier,mtbench_human-flip,stack T2 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7488057765807985,0.14875000000000002,0.47136110000000003,8.0,True
+frontier,mtbench_human-flip,stack T3 (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7562311569146759,0.2125,0.8974355999999999,15.25,True
+frontier,mtbench_human-flip,stack T1-xjudge (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7729808132723944,0.22125,0.36891681249999997,4.0,False
+frontier,mtbench_human-flip,stack H-kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.5015555123069597,0.00875,0.0589206875,1.0,True
+frontier,mtbench_human-flip,stack T0-1call+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6322728276459849,0.0025,0.0589206875,1.0,True
+frontier,mtbench_human-flip,stack T0+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.713078400414948,0.13125,0.1688439875,3.0,True
+frontier,mtbench_human-flip,stack T1-xmodel+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7229570139763537,0.11375,0.195695325,4.0,True
+frontier,mtbench_human-flip,stack T1-ptrue+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7190194844186575,0.135,0.3618054,6.0,True
+frontier,mtbench_human-flip,stack T0-single (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7032246653067247,0.06875,0.0659510625,1.0,True
+frontier,mtbench_human-flip,stack T0-single+kNN (within),stack-within,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7048965879270713,0.19,0.0659510625,1.0,True
+frontier,mtbench_human-flip,stack T0 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.698254676002243,0.08625,0.1688439875,3.0,True
+frontier,mtbench_human-flip,stack T1-xmodel (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7267228060385699,0.14625,0.195695325,4.0,True
+frontier,mtbench_human-flip,stack T1-ptrue (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.70406672639757,0.135,0.3618054,6.0,True
+frontier,mtbench_human-flip,stack T2 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7396341682000743,0.1875,0.47136110000000003,8.0,True
+frontier,mtbench_human-flip,stack T3 (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7426887755372885,0.23,0.8974355999999999,15.25,True
+frontier,mtbench_human-flip,stack T1-xjudge (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7592399185391522,0.23625000000000002,0.36891681249999997,4.0,True
+frontier,mtbench_human-flip,stack H-kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.49535077991706317,0.021249999999999998,0.0589206875,1.0,True
+frontier,mtbench_human-flip,stack T0-1call+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.607348165944599,0.11375,0.0589206875,1.0,True
+frontier,mtbench_human-flip,stack T0+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6378639049648507,0.11625,0.1688439875,3.0,True
+frontier,mtbench_human-flip,stack T1-xmodel+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6819485722158505,0.15,0.195695325,4.0,True
+frontier,mtbench_human-flip,stack T1-ptrue+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6619617012759715,0.175,0.3618054,6.0,True
+frontier,mtbench_human-flip,stack T0-single (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.7199999014443585,0.09625,0.0659510625,1.0,False
+frontier,mtbench_human-flip,stack T0-single+kNN (loto),stack-loto,4,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B"", ""Qwen3-30B""]",0.6765113041929909,0.16125,0.0659510625,1.0,True
+frontier,when2call,verbalized_numeric,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6316281417716137,0.21,0.07316776666666666,1.0,True
+frontier,when2call,verbalized_categorical,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.5397700146021605,0.0,0.1473275,2.0,True
+frontier,when2call,token_logprobs,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6895832661244418,0.17666666666666667,0.13909163333333333,2.0,True
+frontier,when2call,p_true,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6100184552550229,0.0,0.14495519999999998,2.0,True
+frontier,when2call,llm_judge,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.5895288548991013,0.0,0.16670925,2.0,True
+frontier,when2call,adversarial,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.5663822621970704,0.11666666666666668,0.26402191666666663,3.0,True
+frontier,when2call,self_consistency,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.5890251248620987,0.0,0.41421343333333344,6.0,True
+frontier,when2call,p_true_bc,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6195441866955215,0.2316666666666667,0.15160959999999998,2.0,True
+frontier,when2call,verbalized_bc,single,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.56765512099679,0.008333333333333333,0.15702470000000002,2.0,True
+frontier,when2call,xmodel (a) cheap checker,xmodel,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6489810309075862,0.0,0.11902940000000001,2.0,True
+frontier,when2call,xmodel (c) vote share,xmodel,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7154100048172558,0.0,0.2195033,3.0,True
+frontier,when2call,kNN (input),history,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6242109230157729,0.17833333333333334,0.07316776666666666,1.0,True
+frontier,when2call,kNN (input+answer),history,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6084246286450556,0.0016666666666666668,0.07316776666666666,1.0,True
+frontier,when2call,kNN other models' labels (input),history,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6178101774255031,0.09000000000000001,0.07316776666666666,1.0,True
+frontier,when2call,stack T0-1call (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6316281417716137,0.21,0.07316776666666666,1.0,True
+frontier,when2call,stack T0 (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6655906142306929,0.21833333333333335,0.21325136666666666,3.0,True
+frontier,when2call,stack T1-xmodel (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7667161713403633,0.215,0.259113,4.0,True
+frontier,when2call,stack T1-ptrue (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6908143790543079,0.345,0.44733756666666663,6.0,True
+frontier,when2call,stack T2 (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7782102047076335,0.34833333333333333,0.5867406833333333,8.0,True
+frontier,when2call,stack T3 (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.803594696287376,0.33666666666666667,1.2191143999999998,16.0,True
+frontier,when2call,stack T1-xjudge (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.8046474407523768,0.23666666666666666,0.5069878666666667,4.0,True
+frontier,when2call,stack H-kNN (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6238018994644702,0.2233333333333333,0.07316776666666666,1.0,True
+frontier,when2call,stack T0-1call+kNN (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6823744192582956,0.22333333333333336,0.07316776666666666,1.0,True
+frontier,when2call,stack T0+kNN (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.729307411283416,0.38999999999999996,0.21325136666666666,3.0,True
+frontier,when2call,stack T1-xmodel+kNN (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.8221818577964098,0.38999999999999996,0.259113,4.0,False
+frontier,when2call,stack T1-ptrue+kNN (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7348084461873897,0.38833333333333336,0.44733756666666663,6.0,True
+frontier,when2call,stack T0-single (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7426270249058723,0.43,0.07911676666666667,1.0,True
+frontier,when2call,stack T0-single+kNN (within),stack-within,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7661956436794023,0.4216666666666667,0.07911676666666667,1.0,True
+frontier,when2call,stack T0 (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7259461327269591,0.24,0.21325136666666666,3.0,True
+frontier,when2call,stack T1-xmodel (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7835454636362217,0.2866666666666667,0.259113,4.0,True
+frontier,when2call,stack T1-ptrue (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7206761837563387,0.31666666666666665,0.44733756666666663,6.0,True
+frontier,when2call,stack T2 (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7771438943134452,0.265,0.5867406833333333,8.0,True
+frontier,when2call,stack T3 (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7910245261502858,0.2933333333333333,1.2191143999999998,16.0,True
+frontier,when2call,stack T1-xjudge (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.826749271558083,0.3416666666666666,0.5069878666666667,4.0,False
+frontier,when2call,stack H-kNN (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.6761872248782241,0.27,0.07316776666666666,1.0,True
+frontier,when2call,stack T0-1call+kNN (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7369264281449731,0.38166666666666665,0.07316776666666666,1.0,False
+frontier,when2call,stack T0+kNN (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7883017476958202,0.4566666666666667,0.21325136666666666,3.0,True
+frontier,when2call,stack T1-xmodel+kNN (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.8198334611673883,0.41333333333333333,0.259113,4.0,True
+frontier,when2call,stack T1-ptrue+kNN (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7710981192612341,0.4183333333333334,0.44733756666666663,6.0,True
+frontier,when2call,stack T0-single (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.7676854019197409,0.43,0.07911676666666667,1.0,True
+frontier,when2call,stack T0-single+kNN (loto),stack-loto,3,"[""Llama-3.1-8B"", ""Llama-3.3-70B"", ""Qwen3-235B""]",0.8028684664949637,0.49333333333333335,0.07911676666666667,1.0,False

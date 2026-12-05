@@ -1,15 +1,15 @@
 # Pre-registration 2: does a peer's verbalized confidence improve the answerer's own self-signal stack?
 
 Registered by the git commit that adds this file together with `analysis/heldout2_prereg.py` (frozen weights
-included), `tests/test_heldout2_prereg.py`, `docs/heldout2_datasets.md`, the twelve task files and their tests,
+included), `tests/test_heldout2_prereg.py`, `preregistration/heldout2_datasets.md`, the twelve task files and their tests,
 **before any model call on the twelve new datasets**; that commit's hash is the registration (it is recorded in
-`paper/heldout2_plan.md`). Any later change to these definitions is a deviation and will be reported as such next to
+`preregistration/heldout2_plan.md`). Any later change to these definitions is a deviation and will be reported as such next to
 the results. Results will be reported **whatever the outcome**, including null or negative results, in the paper
-(main text or appendix) and in `paper/heldout2_results.md`.
+(main text or appendix) and in `reports/heldout2_results.md`.
 
-Origin of the claim: exploratory analysis `analysis/explore_round2.py` / `paper/explore_round2.md` (lr:SELF+b.VN vs
+Origin of the claim: exploratory analysis `analysis/explore_round2.py` / `reports/explore_round2.md` (lr:SELF+b.VN vs
 the self-only stack, peer zone, about +0.03 AUROC on discovery and on the first held-out set). The power check for
-this design is `analysis/heldout2_power.py` / `paper/heldout2_power.md`.
+this design is `analysis/heldout2_power.py` / `reports/heldout2_power.md`.
 
 ## 1. Data
 
@@ -29,7 +29,7 @@ this design is `analysis/heldout2_power.py` / `paper/heldout2_power.md`.
 | `dynahate` | Dynamically Generated Hate Speech, test split | 1,000 | 4,120 | CC-BY-4.0 |
 
 Total 11,396 items per model and method. Sample: `Task.load_items(1000, seed=0)` (pools under 1,000 used whole).
-Sources, pinned revisions, binarization, licenses, prompts and prompt lengths: `docs/heldout2_datasets.md`. None of
+Sources, pinned revisions, binarization, licenses, prompts and prompt lengths: `preregistration/heldout2_datasets.md`. None of
 these families is among the 9 datasets already run (sst2, dynasent_r2, mnli, anli, boolq, winogrande, paws,
 strategyqa, fever); `pubmedqa` is the closest (passage yes/no QA, like boolq) and is kept with a pre-specified
 sensitivity analysis (section 5). No model has been called on the new datasets; nothing beyond label counts, prompt
@@ -73,7 +73,7 @@ For answerer A, peer B (ordered pairs of the 6 models, A != B, 30 per dataset), 
   pairs of the 6 models on the 9 existing datasets with full-sample |gap| < 2 points; one fit per self-signal set,
   pooled over the answerers that share it, each unit weighted 1 (items 1/n_unit); same L2 logistic as version (a).
   Choice of rule: of four candidate rules (per answerer vs pooled by signal set; |gap| < 2 vs < 5), pooled-by-set
-  transferred best leave-one-dataset-out on the existing data (`paper/heldout2_power.md` section 1; |gap| < 5 was
+  transferred best leave-one-dataset-out on the existing data (`reports/heldout2_power.md` section 1; |gap| < 5 was
   within 0.001 and the |gap| < 2 window was kept because it matches the peer-zone definition).
 
   **Frozen weights (written in; identical to `FROZEN` in `analysis/heldout2_prereg.py`):**
@@ -115,7 +115,7 @@ one-sided p = (#draws with pooled mean <= 0 + 1) / (#valid draws + 1).
   reported descriptively as "not tested". Same inconclusive rule.
 - **Why (b) is primary.** The label-free version is the practically meaningful claim (no labelled data from the new
   task is needed to build the score). On the existing data both versions have about the same effect and power
-  (`paper/heldout2_power.md`), so ordering (b) first costs little.
+  (`reports/heldout2_power.md`), so ordering (b) first costs little.
 - **Secondary (95% CIs, no multiplicity correction, no decision on the main claim):**
   - S1: peer zone, DC - SJ_A (Double Check vs A's self-judge). *Supported* if CI > 0, *contradicted* if CI < 0.
   - S2: peer zone, PC - SJ_A (Peer Check vs A's self-judge). Same labels.
@@ -144,7 +144,7 @@ estimate and CI. The power analysis (section 7) is reported next to the verdict 
 - Opus is not run (author decision). Adding it would require an amendment committed **before** any call on the new
   datasets.
 
-## 7. Power (from `paper/heldout2_power.md` section 4, before any call)
+## 7. Power (from `reports/heldout2_power.md` section 4, before any call)
 
 Simulated with the record machinery of this file, effect heterogeneity from REML on the existing 9 datasets
 (answerer sd ~0.025, residual sd ~0.04), the 12 datasets with their planned n, the 6 answerers' effects held at their
@@ -166,8 +166,8 @@ reported as "not shown at this power", with the estimate and CI, not as evidence
 
 ## 8. Code
 
-- Analysis: `analysis/heldout2_prereg.py` (`python -m analysis.heldout2_prereg` -> `paper/heldout2_results.md`,
-  `paper/tables/heldout2_records.csv`); dataset list `HELDOUT2` (the 12 tasks above); self-contained except for run
+- Analysis: `analysis/heldout2_prereg.py` (`python -m analysis.heldout2_prereg` -> `reports/heldout2_results.md`,
+  `reports/tables/heldout2_records.csv`); dataset list `HELDOUT2` (the 12 tasks above); self-contained except for run
   selection (`analysis/paper_tables.py`) and AUROC / AURC / split / on_answer helpers (`analysis/review_checks.py`).
   Tests: `tests/test_heldout2_prereg.py`.
 - Tasks: `tasks/{csqa2,bbh_binary,ethics_cm,citizenship,truthfulqa_bin,pubmedqa,legal_diversity,halueval_dialog,
@@ -175,4 +175,4 @@ reported as "not shown at this power", with the estimate and CI, not as evidence
   `tests/test_heldout2_tasks.py`.
 - Power and costs: `analysis/heldout2_power.py` (`tests/test_heldout2_power.py`), `analysis/heldout2_costs.py`.
 - Runs: `harness/batch.py` (OpenAI, Anthropic), `scripts/run_heldout2_open_models.ps1` (DeepInfra); commands and
-  costs in `paper/heldout2_plan.md`.
+  costs in `preregistration/heldout2_plan.md`.

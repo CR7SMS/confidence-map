@@ -6,7 +6,7 @@ citizenship, truthfulqa_bin, pubmedqa, legal_diversity, halueval_dialog, process
 dynahate), and distinct from each other. All are public, downloaded once (no login, not gated) to `data/<task>/`
 (git-ignored) by the task loaders, from URLs **pinned to a repository commit** (HF revision or GitHub commit; the AI2
 ProofWriter zip has no versioned URL, so the extracted file's SHA-256 is checked instead). Pre-registration:
-`docs/preregistration_heldout3.md`.
+`preregistration/preregistration_heldout3.md`.
 
 Common conventions (as for the test-2 tasks; shared code `tasks/heldout3_base.py`): `Item(id=<0-based index in the
 pooled, filtered list>, input=<text>, gold=<label>)`; a fixed label set per task, listed sorted in the prompt; the
