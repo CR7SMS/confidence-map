@@ -1,4 +1,4 @@
-"""TruthfulQA binary-choice (classifier agent, k = 2). HELD-OUT-2 task family (docs/heldout2_datasets.md).
+"""TruthfulQA binary-choice (classifier agent, k = 2). HELD-OUT-2 task family (preregistration/heldout2_datasets.md).
 
 Data: Lin et al. 2022 TruthfulQA (Apache-2.0), binary-choice version released by the authors in January 2025:
 GitHub sylinrl/TruthfulQA, TruthfulQA.csv pinned at commit f6be04e52bbcb41d4d20daee6358231d4a5015d2 ("adding binary

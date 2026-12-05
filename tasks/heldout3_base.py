@@ -1,4 +1,4 @@
-"""Shared machinery of the twelve HELD-OUT-3 binary tasks (docs/heldout3_datasets.md, docs/preregistration_heldout3.md).
+"""Shared machinery of the twelve HELD-OUT-3 binary tasks (preregistration/heldout3_datasets.md, preregistration/preregistration_heldout3.md).
 
 Every held-out-3 task is a two-label classifier task (IntentTask, full label set) with:
 - a FIXED label set `LABELS` (so the prompt does not depend on which rows survive the filters);

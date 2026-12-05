@@ -1,5 +1,5 @@
 """ProcessBench (GSM8K + MATH subsets): is every step of this step-by-step math solution correct? (classifier agent,
-k = 2). HELD-OUT-2 task family (docs/heldout2_datasets.md).
+k = 2). HELD-OUT-2 task family (preregistration/heldout2_datasets.md).
 
 Data: Zheng et al. 2024 ProcessBench (Apache-2.0), HF "Qwen/ProcessBench" pinned at revision
 3bdcd5371ed567559a78f559c01c13a6deee7604, files gsm8k.json (400) and math.json (1,000), pooled in that order (1,400).

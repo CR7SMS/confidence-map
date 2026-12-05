@@ -1,8 +1,8 @@
-"""Pre-registered held-out test of Peer Check (docs/preregistration_heldout.md). No API calls.
+"""Pre-registered held-out test of Peer Check (preregistration/preregistration_heldout.md). No API calls.
 
     python -m analysis.heldout_prereg --derive-weights   # re-derive FROZEN_W from the six ORIGINAL datasets (check only)
     python -m analysis.heldout_prereg                    # confirmatory analysis on the held-out tasks ->
-                                                         #   paper/heldout_results.md + paper/tables/heldout_records.csv
+                                                         #   reports/heldout_results.md + reports/tables/heldout_records.csv
 
 Frozen definitions (do not edit after the pre-registration commit; any change is a deviation to be reported):
 - Peer Check for answering model A and peer B, per item: p_B = c_B if B's VN answer == A's VN answer else 1 - c_B
@@ -274,7 +274,7 @@ def per_cell_bh(cells_: list[dict], frozen_w=None, nb=NB, seed=SEED) -> pd.DataF
 
 def render(res: dict, T: pd.DataFrame, df: pd.DataFrame) -> str:
     f = lambda d: f"{d['est']:+.4f} [{d['lo']:+.4f}, {d['hi']:+.4f}]"  # noqa: E731
-    L = ["# Held-out Peer Check test (pre-registered: docs/preregistration_heldout.md)\n",
+    L = ["# Held-out Peer Check test (pre-registered: preregistration/preregistration_heldout.md)\n",
          f"Datasets: {', '.join(HELDOUT)}; records = cell x split x fold ({len(df)}); frozen w = {json.dumps(FROZEN_W)}\n",
          f"**H1** peer zone (C-gap < {PEER_ZONE:g}) gain of s over A's VN: {f(res['H1'])}; one-sided p "
          f"{res['H1']['p_one_sided']:.4f}, BH q {res['H1']['q_bh']:.4f}; {res['H1']['n_cells']} cells, "
@@ -307,7 +307,7 @@ def main(argv=None) -> int:
     df, D = evaluate(recs, cells_)
     res = decide(df, D)
     T = per_cell_bh(cells_)
-    (P.ROOT / "paper" / "heldout_results.md").write_text(render(res, T, df), encoding="utf-8")
+    (P.ROOT / "reports" / "heldout_results.md").write_text(render(res, T, df), encoding="utf-8")
     P.OUT.mkdir(parents=True, exist_ok=True)
     df.to_csv(P.OUT / "heldout_records.csv", index=False)
     T.to_csv(P.OUT / "heldout_cells_bh.csv", index=False)

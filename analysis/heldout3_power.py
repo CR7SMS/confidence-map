@@ -1,14 +1,14 @@
-"""Power check for the third pre-registered held-out test (docs/preregistration_heldout3.md). No API calls; reads
-results/ and paper/tables/heldout2_records.csv only.
+"""Power check for the third pre-registered held-out test (preregistration/preregistration_heldout3.md). No API calls; reads
+results/ and reports/tables/heldout2_records.csv only.
 
-    python -m analysis.heldout3_power [--sims 1000]      # -> paper/heldout3_power.md, paper/tables/heldout3_power.csv
+    python -m analysis.heldout3_power [--sims 1000]      # -> reports/heldout3_power.md, reports/tables/heldout3_power.csv
 
 Primary contrast = version (a): cross-fitted AUROC(SELF+P) - AUROC(SELF) in the peer zone (analysis/heldout3_prereg.py,
 machinery of analysis/heldout2_prereg.py). No model has been run on the 12 new datasets, so the number of peer-zone
 records they will give is unknown; it is simulated from accuracy templates, as in analysis/heldout2_power.py:
 1. Variance components (REML; d = mu + dataset + answerer + cell + residual) of the version-(a) peer-zone record
-   contrast on test 2's 12 held-out datasets (paper/tables/heldout2_records.csv, 53 records) -- the closest evidence
-   to new datasets; the existing-nine components (paper/heldout2_power.md section 2) are a sensitivity row.
+   contrast on test 2's 12 held-out datasets (reports/tables/heldout2_records.csv, 53 records) -- the closest evidence
+   to new datasets; the existing-nine components (reports/heldout2_power.md section 2) are a sensitivity row.
 2. Record counts: per simulated dataset the 6 models' accuracies are drawn from a template (scenarios of
    analysis/heldout2_power.py: `hard` = anli / winogrande / strategyqa, `wide` = the same with the spread x1.5, `all9`
    = any existing dataset; plus `test2` = any of test 2's 12 held-out datasets) + N(0, 2^2) jitter, calibration-half
@@ -35,12 +35,12 @@ from analysis import paper_tables as P
 N_PLAN = {"proofwriter": 1000, "logicbench": 1000, "privacy_qa": 1000, "medec": 1000, "bigtom": 1000, "xcopa": 1000,
           "tabfact": 1000, "equibench": 974, "selfaware": 1000, "scitab": 868, "hc3": 1000, "supply_chain": 1000}
 assert list(N_PLAN) == H3.HELDOUT3
-OBS_TEST2 = 0.0314           # test 2, version (a), peer zone (paper/heldout2_results.md)
+OBS_TEST2 = 0.0314           # test 2, version (a), peer zone (reports/heldout2_results.md)
 OBS_CELLS_TEST2 = 27         # peer-zone cells observed in test 2 (53 records, 12 datasets)
 DELTAS = (0.0, 0.02, 0.03, 0.031)
-# existing-nine REML components of d_a (paper/heldout2_power.md section 2), as variances
+# existing-nine REML components of d_a (reports/heldout2_power.md section 2), as variances
 COMPS_EXISTING9 = {"t": 0.0, "A": 0.0245 ** 2, "cell": 0.0, "resid": 0.0443 ** 2}
-OUT_MD = P.ROOT / "paper" / "heldout3_power.md"
+OUT_MD = P.ROOT / "reports" / "heldout3_power.md"
 
 
 def plan() -> list[tuple[str, int]]:
@@ -149,7 +149,7 @@ def main(argv=None) -> int:
     print(f"loaded + REML {time.time() - t0:.0f}s; kdis {kdis:.3f}; replay test2 {rep2:.1f} cells", flush=True)
 
     L = ["# Power check for held-out test 3 (cross-fitted peer-augmented self stack, version a)\n",
-         "Code: `analysis/heldout3_power.py` (no API calls; reads `results/` and `paper/tables/heldout2_records.csv`). "
+         "Code: `analysis/heldout3_power.py` (no API calls; reads `results/` and `reports/tables/heldout2_records.csv`). "
          "Contrast = AUROC(A's VN/TL/SJ logistic stack + p_B) - AUROC(the same stack without p_B), both cross-fitted "
          "on the calibration half (version a); peer zone = calibration-half |gap| < 2; the registered test of "
          "`analysis/heldout3_prereg.py` (two-way cluster bootstrap, one-sided alpha .05, >= 3 cells and >= 2 "
@@ -163,7 +163,7 @@ def main(argv=None) -> int:
          f"Variance components of the version-(a) peer-zone record contrast on test 2's 12 datasets (REML, "
          f"{comp['n']} records): mean {comp['mean']:+.4f} (REML {comp['mu']:+.4f}); sd dataset "
          f"{np.sqrt(comp['t']):.4f}, sd answerer {np.sqrt(comp['A']):.4f}, sd cell {np.sqrt(comp['cell']):.4f}, sd "
-         f"residual {np.sqrt(comp['resid']):.4f}. Existing nine (paper/heldout2_power.md): sd answerer 0.0245, sd "
+         f"residual {np.sqrt(comp['resid']):.4f}. Existing nine (reports/heldout2_power.md): sd answerer 0.0245, sd "
          "residual 0.0443, dataset and cell 0.\n",
          "Fixed answerer effects (BLUPs of the test-2 REML, centred): "
          + ", ".join(f"{P.MODELS[m]} {fixed[m]:+.3f}" for m in models if m in fixed) + ".\n",

@@ -84,3 +84,19 @@ def test_functional_vote(toy):
         "def add(a, b):\n    return a * b"
     ans, conf, tie, _ = t.vote_answers([good, bad, good2, None, good], it)
     assert ans == good and conf == 3 / 5 and not tie
+
+
+def test_humaneval_exec_cache_is_atomic_subfolder(tmp_path):
+    """HumanEval+ uses the same locked, single-write append cache as MBPP+, in a cache/ sub-folder."""
+    import threading
+    from tasks import humanevalplus as H
+    from tasks.humanevalplus import HumanEvalPlus, LockedExecCache
+    assert H.EXEC_CACHE.parent.name == "humanevalplus_exec" and H.EXEC_CACHE.parent.parent.name == "cache"
+    assert isinstance(HumanEvalPlus().exec_cache, LockedExecCache)
+    c = LockedExecCache(tmp_path / "sub" / "exec.jsonl")
+    ts = [threading.Thread(target=lambda i=i: [c.get("sig2", "t", f"c{i}-{j}", lambda: {"status": "ok", "stdout": "x" * 500})
+                                               for j in range(20)]) for i in range(8)]
+    [t.start() for t in ts]
+    [t.join() for t in ts]
+    lines = (tmp_path / "sub" / "exec.jsonl").read_text(encoding="utf-8").splitlines()
+    assert len(lines) == 160 and len(LockedExecCache(tmp_path / "sub" / "exec.jsonl").d) == 160

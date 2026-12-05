@@ -1,5 +1,5 @@
 """XCOPA: which option is the more plausible cause / effect of the premise? 11 languages pooled (classifier agent,
-k = 2). HELD-OUT-3 task family (docs/heldout3_datasets.md).
+k = 2). HELD-OUT-3 task family (preregistration/heldout3_datasets.md).
 
 Data: Ponti et al. 2020 XCOPA (EMNLP 2020; CC-BY-4.0 per the HF card), HF "cambridgeltl/xcopa" pinned at revision
 042f78955ba48e6404616762fa6e05e839c3907a, files <lang>/test-00000-of-00001.parquet for the 11 languages et, ht, id, it,

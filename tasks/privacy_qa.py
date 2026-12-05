@@ -1,5 +1,5 @@
 """LegalBench privacy_policy_qa: is the privacy-policy clause relevant to the user's question? (classifier agent,
-k = 2). HELD-OUT-3 task family (docs/heldout3_datasets.md).
+k = 2). HELD-OUT-3 task family (preregistration/heldout3_datasets.md).
 
 Data: Guha et al. 2023 LegalBench, task privacy_policy_qa (from Ravichander et al. 2019 PrivacyQA; MIT per the
 LegalBench task README, which links the PrivacyQA_EMNLP LICENSE), HF "nguha/legalbench" pinned at revision

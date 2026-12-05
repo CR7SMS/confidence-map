@@ -4,24 +4,24 @@ results/predictions.parquet (no API calls).
     python -m analysis.compare
 
 Writes (human-facing outputs, in paper/)
-- paper/comparison.md / .csv   one row per run (everything)
-- paper/matrix1.md             Matrix 1: rows = task (x model), cols = method,
+- reports/comparison.md / .csv   one row per run (everything)
+- reports/matrix1.md             Matrix 1: rows = task (x model), cols = method,
                                cell = AUROC / ECE / cov@95 / cov@90 / acc / calls
                                per item; plus a raw-vs-calibrated table
-- paper/matrix2.md / .csv      Matrix 2: classifier by number of classes k,
+- reports/matrix2.md / .csv      Matrix 2: classifier by number of classes k,
                                mean [min-max] over random label subsets
-- paper/matrix3.md / .csv      Matrix 3: easy vs hard label subsets at the same k
-- paper/figures/m1_risk_coverage__<task>__<model>.png   methods overlaid
-- paper/figures/m2_by_k.png    AUROC, ECE, cov@90, accuracy, granularity,
+- reports/matrix3.md / .csv      Matrix 3: easy vs hard label subsets at the same k
+- reports/figures/m1_risk_coverage__<task>__<model>.png   methods overlaid
+- reports/figures/m2_by_k.png    AUROC, ECE, cov@90, accuracy, granularity,
                                invalid-label rate vs k
-- paper/figures/m3_easy_hard.png
-- paper/uncertainty.md / .csv  paired cluster-bootstrap CIs (AUROC, ECE, cov@95/90),
+- reports/figures/m3_easy_hard.png
+- reports/uncertainty.md / .csv  paired cluster-bootstrap CIs (AUROC, ECE, cov@95/90),
                                error counts, ties with the row's best, P(best),
                                DeLong best vs runner-up (Holm), RewardBench order
                                effect and chat-hard, Matrix 3 easy-vs-hard CIs
                                (analysis/uncertainty.py); AUROC CIs + tie markers
                                also go into matrix1.md, the easy-vs-hard CIs into matrix3.md
-- paper/figures/m1_auroc_ci.png  forest plot of AUROC CIs per Matrix 1 row
+- reports/figures/m1_auroc_ci.png  forest plot of AUROC CIs per Matrix 1 row
 - spend summary (paid APIs) at the end of comparison.md
 
 Run selection: Matrix 1 uses full-label-set runs with the largest n <= 200
@@ -51,7 +51,7 @@ from harness import metrics as M  # noqa: E402
 from harness import pricing, store  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
-PAPER_DIR = ROOT / "paper"
+PAPER_DIR = ROOT / "reports"
 FIG_DIR = PAPER_DIR / "figures"
 
 METHOD_ORDER = ["verbalized_numeric", "verbalized_categorical", "self_consistency", "p_true", "token_logprobs",
@@ -509,7 +509,7 @@ def _signed(c: dict) -> str:
 
 
 def uncertainty_md(sel: list[dict], b: int = U.B_DEFAULT, seed: int = U.SEED) -> tuple[str, list[dict]]:
-    """paper/uncertainty.md + flat rows for uncertainty.csv."""
+    """reports/uncertainty.md + flat rows for uncertainty.csv."""
     res = m1_uncertainty(sel, b, seed)
     preds = _predictions()
     flat: list[dict] = []

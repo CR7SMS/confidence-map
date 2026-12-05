@@ -23,7 +23,7 @@ class GeminiClient(ModelClient):
         self.client = genai.Client()
 
     def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool,
-                       temperature: float | None) -> Generation:
+                       temperature: float | None, request_tag: str | None = None) -> Generation:
         cfg: dict = {"max_output_tokens": self.max_output_tokens}
         if temperature is not None:
             cfg["temperature"] = temperature

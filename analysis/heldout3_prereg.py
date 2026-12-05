@@ -1,9 +1,9 @@
 """Pre-registered held-out test 3: in the peer zone, does adding a PEER's converted verbalized confidence to the
 answerer's own self-signal stack help, with stacks CROSS-FITTED on a labelled half of the new dataset (version a)?
-(docs/preregistration_heldout3.md). No API calls.
+(preregistration/preregistration_heldout3.md). No API calls.
 
     python -m analysis.heldout3_prereg     # confirmatory analysis on the 12 held-out-3 datasets ->
-                                           #   paper/heldout3_results.md, paper/tables/heldout3_records.csv
+                                           #   reports/heldout3_results.md, reports/tables/heldout3_records.csv
 
 Every definition (signals, conversion, logit inputs, L2 logistic stacks, halves, zones, records, the two-way cluster
 bootstrap, the inconclusive rule) is imported unchanged from analysis/heldout2_prereg.py (test 2, registered in commit
@@ -29,7 +29,7 @@ HELDOUT3 = ["proofwriter", "logicbench", "privacy_qa", "medec", "bigtom", "xcopa
             "selfaware", "scitab", "hc3", "supply_chain"]
 MODELS6 = H2.MODELS6                 # gpt-4.1, Sonnet 5.5, Q235, Q30, Llama8, DeepSeek-V3.2; no Opus
 FROZEN = H2.FROZEN                   # test 2's frozen weights, used as registered there (descriptive version b)
-# The frozen coefficients as written in docs/preregistration_heldout2.md / docs/preregistration_heldout3.md; checked
+# The frozen coefficients as written in preregistration/preregistration_heldout2.md / preregistration/preregistration_heldout3.md; checked
 # against H2.FROZEN at run time so an edit of the test-2 file cannot silently change version (b) here.
 FROZEN_AS_REGISTERED = {
     ("VN", "SJ"): ([1.5844, 0.1198, 0.2005], [1.4298, -0.0171, 0.163, 0.2195]),
@@ -38,7 +38,7 @@ FROZEN_AS_REGISTERED = {
 PRIMARY = "d_a"
 NB, SEED, ALPHA = H2.NB, H2.SEED, H2.ALPHA
 MIN_CELLS, MIN_DATASETS = H2.MIN_CELLS, H2.MIN_DATASETS
-RESULTS_MD = P.ROOT / "paper" / "heldout3_results.md"
+RESULTS_MD = P.ROOT / "reports" / "heldout3_results.md"
 RECORDS_CSV = "heldout3_records.csv"
 
 VERDICT_TEXT = {
@@ -98,7 +98,7 @@ def _fmt(d: dict) -> str:
 def render(res: dict, T: pd.DataFrame) -> str:
     pr = res["primary"]
     d = res["descriptive"]
-    L = ["# Held-out test 3: cross-fitted peer-augmented self stack (pre-registered: docs/preregistration_heldout3.md)\n",
+    L = ["# Held-out test 3: cross-fitted peer-augmented self stack (pre-registered: preregistration/preregistration_heldout3.md)\n",
          f"Datasets: {', '.join(HELDOUT3)}; models: {', '.join(P.MODELS.get(m, m) for m in MODELS6)}\n",
          f"**Primary (version a, cross-fitted)** peer zone AUROC(SELF+P) - AUROC(SELF): {_fmt(pr)} -> "
          f"**{pr['verdict']}**: {VERDICT_TEXT[pr['verdict']]}.\n",

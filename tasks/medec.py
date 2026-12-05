@@ -1,5 +1,5 @@
 """MEDEC-MS: does the clinical note contain a medical error? (classifier agent, k = 2). HELD-OUT-3 task family
-(docs/heldout3_datasets.md).
+(preregistration/heldout3_datasets.md).
 
 Data: Ben Abacha et al. 2025 MEDEC (MEDIQA-CORR 2024 shared task), MS subset (notes built from MedQA questions), as
 packaged by HF "mkieffer/MEDEC-MS" (CC-BY-4.0 card) pinned at revision b7427f3f80c36f5a4f81173ff6e28bb333156db5, files

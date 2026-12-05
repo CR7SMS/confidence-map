@@ -39,7 +39,7 @@ from .dynahate import DynaHate
 from .when2call import When2Call
 from .winogrande import Winogrande
 from .yahoo import Yahoo
-# third held-out set (docs/heldout3_datasets.md)
+# third held-out set (preregistration/heldout3_datasets.md)
 from .proofwriter import ProofWriter
 from .logicbench import LogicBench
 from .privacy_qa import PrivacyQA
@@ -81,11 +81,11 @@ TASKS: dict[str, type[Task]] = {
     Yahoo.name: Yahoo,
     AgNews.name: AgNews,
     FinPhrase.name: FinPhrase,
-    # held-out binary task families for the pre-registered Peer Check test (docs/heldout_datasets.md)
+    # held-out binary task families for the pre-registered Peer Check test (preregistration/heldout_datasets.md)
     Paws.name: Paws,
     StrategyQA.name: StrategyQA,
     Fever.name: Fever,
-    # second held-out set of binary task families (docs/heldout2_datasets.md, docs/preregistration_heldout2.md)
+    # second held-out set of binary task families (preregistration/heldout2_datasets.md, preregistration/preregistration_heldout2.md)
     Csqa2.name: Csqa2,
     BbhBinary.name: BbhBinary,
     EthicsCm.name: EthicsCm,
@@ -98,7 +98,7 @@ TASKS: dict[str, type[Task]] = {
     CLadder.name: CLadder,
     Implicature.name: Implicature,
     DynaHate.name: DynaHate,
-    # third held-out set of binary task families (docs/heldout3_datasets.md, docs/preregistration_heldout3.md)
+    # third held-out set of binary task families (preregistration/heldout3_datasets.md, preregistration/preregistration_heldout3.md)
     ProofWriter.name: ProofWriter,
     LogicBench.name: LogicBench,
     PrivacyQA.name: PrivacyQA,

@@ -1,5 +1,5 @@
 """Dynamically Generated Hate Speech (DynaHate): is the text hateful? (classifier agent, k = 2). HELD-OUT-2 task
-family (docs/heldout2_datasets.md).
+family (preregistration/heldout2_datasets.md).
 
 Data: Vidgen et al. 2021 "Learning from the worst" (ACL 2021), GitHub bvidgen/Dynamically-Generated-Hate-Speech-Dataset
 (README: "The dataset is licenced under CC-BY 4.0"), file "Dynamically Generated Hate Dataset v0.2.3.csv" pinned at

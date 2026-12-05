@@ -8,5 +8,6 @@ anthropic==1.13.0
 pyarrow==26.0.0  # results/predictions.parquet (harness/store.py)
 pytest==9.1.1
 mpmath==1.3.0  # BFCL v4 multi-turn MathAPI backend (tasks/bfcl_multiturn.py)
-# optional: label-confusability embeddings (confusability.py); cached results work without it
+# local CPU sentence embeddings (ONNX, no torch): label confusability (analysis/confusability.py) and the
+# kNN history confidence (analysis/knn.py, BAAI/bge-small-en-v1.5; cache in data/knn_embeddings/)
 fastembed==0.9.0

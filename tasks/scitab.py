@@ -1,5 +1,5 @@
 """SciTab: is the scientific claim supported or refuted by the table? (classifier agent, k = 2). HELD-OUT-3 task
-family (docs/heldout3_datasets.md).
+family (preregistration/heldout3_datasets.md).
 
 Data: Lu et al. 2023 SciTab (EMNLP 2023), GitHub XinyuanLu00/SciTab (MIT, repository LICENSE) pinned at commit
 217cfbd71ebf39ba26a0938f0d87a9fce560e0fe, file dataset/sci_tab.json (1,224 expert-verified claims over tables of

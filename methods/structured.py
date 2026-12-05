@@ -293,7 +293,8 @@ def llm_judge(method, item: Item, task: Task, client: ModelClient) -> MethodResu
         errors += e + e2
     usage = sum_usage(fresh + judge_gens)
     if jc is not client:
-        usage["by_model"] = usage_by_model({client.model: fresh, jc.model: judge_gens})
+        from .llm_judge import model_name
+        usage["by_model"] = usage_by_model({model_name(client): fresh, model_name(jc): judge_gens})
     return _post_hoc_result(answer, raw, uc, fresh + judge_gens, texts, errors,
                             {"answer_source": source, "judge_model": jc.model, "agent_unit_confidence": first,
                              "judge_reasoning": reasoning if isinstance(reasoning, str) else None},

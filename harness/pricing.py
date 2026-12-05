@@ -13,6 +13,8 @@ import json
 from pathlib import Path
 from typing import Any
 
+from harness.cachepaths import iter_cache_files
+
 PRICES: dict[str, tuple[float, float]] = {
     "gpt-4.1-mini": (0.40, 1.60),
     "gpt-4.1-nano": (0.10, 0.40),
@@ -29,7 +31,19 @@ PRICES: dict[str, tuple[float, float]] = {
     "deepinfra/deepseek-ai/DeepSeek-V3": (0.32, 0.89),
     # checked 2026-10-25 (DeepInfra /models metadata); one of Bouchard & Chauhan's (arXiv 2608.11552) models
     "deepinfra/Qwen/Qwen3.5-9B": (0.10, 0.15),
+    # checked 2026-10-27 (DeepInfra /models/list); model-size scaling pair added to the 3 main open models
+    "deepinfra/Qwen/Qwen3-30B-A3B": (0.12, 0.50),
+    "deepinfra/mistralai/Mistral-Small-3.2-24B-Instruct-2506": (0.075, 0.20),
+    # cross-model judge (methods/llm_judge.py LLMJudgeX), DeepInfra list price as given 2026-11-02
+    "deepinfra/deepseek-ai/DeepSeek-V3.2": (0.26, 0.38),
+    "deepseek-ai/DeepSeek-V3.2": (0.26, 0.38),  # same model, bare id (what client.model holds)
+    # Anthropic list prices, platform.claude.com pricing page checked 2026-11-28 (Batch API = 50%: $1/$5)
+    "claude-sonnet-5-5": (2.00, 10.00),
+    "claude-opus-5-5": (4.00, 20.00),  # same page/date (Batch $2/$10)
 }
+
+
+BATCH_DISCOUNT = 0.5  # OpenAI Batch API: 50% of list (gpt-4.1 batch $1.00/$4.00 vs $2.00/$8.00, checked 2026-11-18)
 
 
 def _is_local(model: str) -> bool:
@@ -68,7 +82,7 @@ def cache_spend(cache_dir: Path) -> dict[str, dict[str, Any]]:
     """Spend per model over every cached record (all tasks/methods).
     Unknown-price models get cost None."""
     out: dict[str, dict[str, Any]] = {}
-    for path in sorted(Path(cache_dir).glob("*.jsonl")):
+    for path in iter_cache_files(Path(cache_dir)):
         with path.open(encoding="utf-8") as f:
             for line in f:
                 if not line.strip():

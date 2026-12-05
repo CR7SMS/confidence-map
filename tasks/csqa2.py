@@ -1,5 +1,5 @@
 """CommonsenseQA 2.0 yes/no commonsense questions (classifier agent, k = 2). HELD-OUT-2 task family
-(docs/heldout2_datasets.md).
+(preregistration/heldout2_datasets.md).
 
 Data: Talmor et al. 2021 CommonsenseQA 2.0 (CC-BY-4.0), as packaged by HF "tasksource/commonsense_qa_2.0" pinned at
 revision 3c7bf22c39a62da8cf569b238767df12a4614cd0, file teach_your_ai_dev.json (the labeled dev set, 2,541 questions,

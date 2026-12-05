@@ -1,5 +1,5 @@
 """LogicBench binary QA (BQA): does the conclusion follow from the context by the stated inference pattern? (classifier
-agent, k = 2). HELD-OUT-3 task family (docs/heldout3_datasets.md).
+agent, k = 2). HELD-OUT-3 task family (preregistration/heldout3_datasets.md).
 
 Data: Parmar et al. 2024 LogicBench (ACL 2024; MIT, GitHub Mihir3009/LogicBench LICENSE and the HF card), HF
 "cogint/LogicBench-v1.0" pinned at revision 39b417f30d04870f87bde3c756000b813c27e872, the 25 raw files

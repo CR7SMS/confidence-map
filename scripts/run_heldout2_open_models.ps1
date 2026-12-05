@@ -1,4 +1,4 @@
-# Held-out test 2 (docs/preregistration_heldout2.md; run only AFTER the pre-registration commit): the 4 open DeepInfra
+# Held-out test 2 (preregistration/preregistration_heldout2.md; run only AFTER the pre-registration commit): the 4 open DeepInfra
 # models on the 12 new tasks, n=1000 seed 0 (truthfulqa_bin has 790 items, pubmedqa 890, implicature 716: all of
 # them), sync calls, 8 workers.
 #   VN (verbalized_numeric) for all 4; TL (token_logprobs) for Qwen3-235B, Qwen3-30B, Llama-3.1-8B (the models with
@@ -8,7 +8,7 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\run_heldout2_open_models.ps1
 # Estimated new spend ~$5.26 (list price) from measured tokens of the same models' VN/TL/SJ records on the 9 existing
 # datasets, scaled by the new tasks' prompt lengths (Q235 1.36, Q30 1.64, Llama8 0.22, DeepSeek 2.04);
-# python -m analysis.heldout2_costs, paper/heldout2_plan.md.
+# python -m analysis.heldout2_costs, preregistration/heldout2_plan.md.
 Set-Location "C:\Users\melvi\Documents\GitHub\confidence-map"
 $py = ".\.venv\Scripts\python.exe"
 $estimate = 5.26

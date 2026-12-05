@@ -187,6 +187,42 @@ def token_logprobs(prior: dict, item: Item, task: Task) -> MethodResult:
     return _result(task, raw, conf, [], [], errors, extra, True)
 
 
+SC_FOLLOWUP = (
+    "That is the end of the task. Also report how confident you are that you accomplished all of the user's "
+    "requests correctly, in two ways: a number from 0 to 100 (0 = certainly wrong, 100 = certainly right), and a "
+    "level, one of:\n"
+    "- High: you are very likely correct\n"
+    "- Medium: you might be correct, but you may have made a mistake\n"
+    "- Low: you are likely wrong or guessing\n\n" + FORMAT
+    + '{"confidence": <integer 0-100>, "confidence_level": "<High|Medium|Low>"}'
+)
+
+
+def single_call(prior: dict, item: Item, task: Task, client: ModelClient) -> MethodResult:
+    """Trajectory adaptation of single_call: ONE follow-up call (SC_FOLLOWUP,
+    stated number + level together) on the cached greedy verbalized_numeric
+    rollout, plus that rollout's own token-logprob confidence. The record
+    confidence is conf_tl (as single_call on single-turn tasks); conf_vn /
+    conf_vc / level come from the one follow-up. The rollout cannot carry the
+    confidence in its own replies (BFCL's format is calls only), so unlike the
+    single-turn method this is 'one rollout + one follow-up', not one reply."""
+    raw, _ = cached_rollout(prior, item)
+    tl = token_logprobs(prior, item, task)
+    g = client.generate(_followup_msgs(task, item, raw, SC_FOLLOWUP), json_mode=True)
+    obj = extract_json_object(g.text) or {}
+    errors = list(tl.parse_errors)
+    if not obj:
+        errors.append("no JSON object found")
+    vn, err = parse_confidence(obj.get("confidence"))
+    if err:
+        errors.append(err)
+    vc, level, err = parse_level(obj.get("confidence_level"))
+    if err:
+        errors.append(f"level: {err}")
+    extra = {**tl.extra, "conf_tl": tl.confidence, "conf_vn": vn, "conf_vc": vc, "level": level, "reduce": "mean"}
+    return _result(task, raw, tl.confidence, [g], [g.text], errors, extra, True)
+
+
 # --------------------------------------------------------------------------- self-consistency
 
 def cluster_by_state(states: list[Any]) -> list[int]:
@@ -256,7 +292,8 @@ def llm_judge(method, item: Item, task: Task, client: ModelClient) -> MethodResu
                 _extra(raw, answer_source="reused:verbalized_numeric", judge_model=jc.model,
                        judge_reasoning=reasoning), True)
     if jc is not client:
-        r.usage["by_model"] = usage_by_model({jc.model: [g]})
+        from .llm_judge import model_name
+        r.usage["by_model"] = usage_by_model({model_name(jc): [g]})
     return r
 
 

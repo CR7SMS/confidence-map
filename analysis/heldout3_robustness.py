@@ -3,7 +3,7 @@ does the confirmed primary (version a, peer zone, SELF+P - SELF = +0.0325) survi
 PEER model as a cluster? The registered interval (analysis/heldout2_prereg.pooled) resamples datasets and answering
 models only; the same peer appears in several records, so that interval may be too narrow.
 
-Reads paper/tables/heldout3_records.csv (written by analysis/heldout3_prereg.py); no API calls; the estimate itself is
+Reads reports/tables/heldout3_records.csv (written by analysis/heldout3_prereg.py); no API calls; the estimate itself is
 unchanged by any of these, only its interval and p.
 
     registered   datasets x answerers, independent (as registered)
@@ -11,7 +11,7 @@ unchanged by any of these, only its interval and p.
     model-id     datasets x models, ONE model resample shared by both roles; weight = c(d) c(A) c(B)
     LOMO / LODO  leave one model out (as answerer AND peer) / leave one dataset out; registered interval
 
-    python -m analysis.heldout3_robustness      -> paper/heldout3_robustness.md
+    python -m analysis.heldout3_robustness      -> reports/heldout3_robustness.md
 """
 
 from __future__ import annotations
@@ -24,7 +24,7 @@ from analysis import paper_tables as P
 
 COL = "d_a"
 IN_CSV = P.OUT / "heldout3_records.csv"
-OUT_MD = P.ROOT / "paper" / "heldout3_robustness.md"
+OUT_MD = P.ROOT / "reports" / "heldout3_robustness.md"
 
 
 def _counts(keys, rng, nb):
@@ -60,7 +60,7 @@ def main() -> int:
     Z = T[T["zone"] == "peer"].reset_index(drop=True)
     L = ["# Held-out test 3: sensitivity of the confirmed primary to peer-model clustering "
          "(ADDED, descriptive, not pre-registered)\n",
-         f"Method: analysis/heldout3_robustness.py on paper/tables/heldout3_records.csv. Contrast: version (a) "
+         f"Method: analysis/heldout3_robustness.py on reports/tables/heldout3_records.csv. Contrast: version (a) "
          f"SELF+P - SELF, peer zone; {len(Z)} records, {Z['cell'].nunique()} cells, {Z['t'].nunique()} datasets, "
          f"{Z['A'].nunique()} answerers, {Z['B'].nunique()} peers. {H2.NB} bootstrap draws; one-sided p tests > 0.\n",
          "| Bootstrap | Estimate | 95% CI | one-sided p |", "|---|---|---|---|"]

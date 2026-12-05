@@ -1,5 +1,5 @@
 """HaluEval dialogue: is the assistant's response hallucinated? (classifier agent, k = 2). HELD-OUT-2 task family
-(docs/heldout2_datasets.md).
+(preregistration/heldout2_datasets.md).
 
 Data: Li et al. 2023 HaluEval (MIT, GitHub RUCAIBox/HaluEval), dialogue section, as packaged by HF
 "pminervini/HaluEval" (Apache-2.0 card) pinned at revision 12a856119f03975a94509091e8cada3e6be6ead7, file

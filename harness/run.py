@@ -3,12 +3,13 @@
     python -m harness.run --task banking77 --method verbalized_numeric \
         --model gemini-flash-lite-latest --n 200 --seed 0
 
-Every finished item is appended to cache/<task>__<method>__<model>.jsonl,
+Every finished item is appended to cache/<task>/<task>__<method>__<model>.jsonl (harness/cachepaths.py),
 keyed by (task, method, model, item_id, prompt_version). Rerunning the same
 command skips finished items, so a run interrupted by a quota limit resumes
 where it stopped. Results are upserted (by run_id) into
 results/predictions.parquet and results/runs.csv (harness/store.py);
 --report also renders report.md + plots to results/_scratch/<run_id>/.
+--workers N runs N items concurrently (thread pool, any model; default 1 = sequential); --rpm stays global.
 """
 
 from __future__ import annotations
@@ -17,14 +18,16 @@ import argparse
 import json
 import re
 import sys
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from datetime import datetime, timezone
 from pathlib import Path
 
 from dotenv import load_dotenv
 
-from harness import metrics, pricing, store
+from harness import cachepaths, metrics, pricing, store
 from harness.report import render_run
 from methods import METHODS, get_method
+from methods.base import norm
 from models import QuotaExhausted, get_client
 from tasks import TASKS, get_task
 
@@ -33,8 +36,7 @@ CACHE_DIR = ROOT / "cache"
 MAX_CONSECUTIVE_ERRORS = 5
 
 
-def safe(s: str) -> str:
-    return re.sub(r"[^A-Za-z0-9._-]+", "-", s)
+safe = cachepaths.safe
 
 
 def cache_key(task: str, method: str, model: str, item_id: str, prompt_version: str) -> str:
@@ -50,6 +52,15 @@ def load_cache(path: Path) -> dict[str, dict]:
                 if line:
                     rec = json.loads(line)
                     out[rec["key"]] = rec  # last write wins
+    return out
+
+
+def load_cache_for(task: str, method: str, model: str) -> dict[str, dict]:
+    """Records for one (task, method, model): the old flat file (if a stray one is still
+    there) then the per-task file, so the new location wins on duplicate keys."""
+    out: dict[str, dict] = {}
+    for p in cachepaths.read_paths(task, method, model, CACHE_DIR):
+        out.update(load_cache(p))
     return out
 
 
@@ -72,7 +83,7 @@ def regrade(rec: dict, task, item) -> dict:
     """Re-normalize and re-grade a cached record from its raw answer, so fixes
     to normalize_answer()/grade() apply without new API calls."""
     rec = dict(rec)
-    rec["answer"] = task.normalize_answer(rec.get("raw_answer"))
+    rec["answer"] = norm(task, rec.get("raw_answer"), item)
     rec["correct"] = task.grade(rec["answer"], item)
     errs = [e for e in rec.get("parse_errors", []) if not e.startswith(INVALID_ANSWER_PREFIX)]
     if rec.get("raw_answer") is not None and rec["answer"] is None:
@@ -98,6 +109,36 @@ def run_metrics(records: list[dict], task) -> dict:
     m["item_level"] = {k: d[k] for k in ("accuracy", "auroc", "ece", "brier", "mean_confidence",
                                          "coverage_at_precision", "n_with_confidence")}
     return m
+
+
+def load_prior(method, task, task_name: str, tv: str, model: str, items) -> tuple[dict, object]:
+    """Load the cached answers a re-using method builds on (reuses_answers_from) and hand them to
+    method.prepare(). Returns ({item_id: record}, source method)."""
+    src = get_method(method.reuses_answers_from)
+    src.bind_task(task)  # the source's prompt_version for this task
+    src_cache = load_cache_for(task_name, src.name, model)
+    prior = {it.id: src_cache[k] for it in items
+             if (k := cache_key(tv, src.name, model, it.id, src.prompt_version)) in src_cache}
+    method.prepare(prior)
+    return prior, src
+
+
+def build_record(task_name: str, tv: str, method_name: str, model: str, method, task, it, r,
+                 client_desc: dict) -> dict:
+    """The cache record for one finished item (also used by harness/batch.py)."""
+    return {
+        "key": cache_key(tv, method_name, model, it.id, method.prompt_version),
+        "task": task_name, "task_variant": tv, "method": method_name, "model": model,
+        "item_id": it.id, "prompt_version": method.prompt_version,
+        "input": it.input, "gold": it.gold,
+        "answer": r.answer, "raw_answer": r.raw_answer, "confidence": r.confidence,
+        "correct": task.grade(r.answer, it),
+        "parse_ok": r.parse_ok, "parse_errors": r.parse_errors,
+        "raw": r.raw, "usage": r.usage,
+        "extra": {**r.extra, **({"item": im} if (im := task.record_meta(it)) else {})},
+        "client": client_desc,
+        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+    }
 
 
 def parse_args(argv=None):
@@ -127,6 +168,8 @@ def parse_args(argv=None):
     p.add_argument("--sample-temperature", type=float, default=1.0, help="self_consistency: sampling temperature")
     p.add_argument("--judge-model", default=None,
                    help="llm_judge: model that rates the agent's answer (default: same as --model)")
+    p.add_argument("--workers", type=int, default=1,
+                   help="concurrent items (thread pool); 1 = sequential (default)")
     p.add_argument("--budget-usd", type=float, default=5.0,
                    help="stop before paid spend over ALL cached runs (pricing.py) exceeds this")
     return p.parse_args(argv)
@@ -146,11 +189,84 @@ def build(a):
         method = get_method(a.method, judge_model=None if judge == a.model else judge)
         method.bind_task(task)
         return task, method, {"judge_model": judge}
+    if a.method == "llm_judge_x" or a.method.startswith("llm_judge_by_"):
+        # fixed cross-model judge (methods/llm_judge.py CROSS_JUDGE_MODEL / JUDGE_BY_MODELS)
+        method = get_method(a.method)
+        method.bind_task(task)
+        return task, method, {"judge_model": method.judge_model}
+    if a.method in ("adversarial_x", "adversarial_xc"):
+        # fixed cross-model critic (methods/adversarial_x.py); adversarial_x also re-rates with it
+        method = get_method(a.method)
+        method.bind_task(task)
+        return task, method, {"critic_model": method.critic_model,
+                              "rerater_model": method.critic_model if method.critic_rerates else a.model}
     method_opts = ({"n_samples": a.samples, "temperature": a.sample_temperature}
                    if a.method == "self_consistency" else {})
     method = get_method(a.method, **method_opts)
     method.bind_task(task)  # may set a task-specific prompt_version / answer source (methods/base.py)
     return task, method, method_opts
+
+
+def run_concurrent(a, tv, method, task, client, todo, cache, f, spent) -> tuple[str | None, int]:
+    """Run `todo` on a thread pool of a.workers. The main thread is the only writer: it takes each finished
+    item, appends one whole line to the cache file `f`, and updates spend / error counters, so cache lines
+    never interleave. New items are submitted only while the budget, error and quota guards allow, and at
+    most `workers` are in flight. Returns (stopped_reason, n_errors)."""
+    stopped_reason, n_errors, consecutive, done = None, 0, 0, 0
+    pending: dict = {}  # future -> item
+    it_iter = iter(todo)
+    pool = ThreadPoolExecutor(max_workers=a.workers)
+
+    def handle(fut, it):
+        nonlocal stopped_reason, n_errors, consecutive, done, spent
+        try:
+            r = fut.result()
+        except QuotaExhausted as e:
+            stopped_reason = stopped_reason or f"quota/rate limit: {str(e)[:2000]}"
+            return
+        except Exception as e:  # noqa: BLE001 - log, skip, keep going
+            n_errors += 1
+            consecutive += 1
+            print(f"  ! item {it.id}: {type(e).__name__}: {str(e)[:200]}")
+            if consecutive >= MAX_CONSECUTIVE_ERRORS:
+                stopped_reason = stopped_reason or f"{consecutive} consecutive errors, last: {str(e)[:300]}"
+            return
+        consecutive = 0
+        rec = build_record(a.task, tv, a.method, a.model, method, task, it, r, client.describe())
+        spent += pricing.usage_cost(a.model, r.usage) or 0.0
+        f.write(json.dumps(rec, ensure_ascii=False) + "\n")
+        f.flush()
+        cache[rec["key"]] = rec
+        done += 1
+        conf = "None" if r.confidence is None else f"{r.confidence:.2f}"
+        print(f"  {done}/{len(todo)} item {it.id}: {'OK ' if rec['correct'] else 'BAD'} "
+              f"conf={conf} pred={r.answer} gold={it.gold}"
+              + ("" if r.parse_ok else f"  parse: {r.parse_errors}"))
+
+    try:
+        exhausted = False
+        while True:
+            while not exhausted and stopped_reason is None and len(pending) < a.workers:
+                if spent >= a.budget_usd:
+                    stopped_reason = f"paid-spend budget reached (${spent:.3f} >= ${a.budget_usd:.2f})"
+                    break
+                it = next(it_iter, None)
+                if it is None:
+                    exhausted = True
+                    break
+                pending[pool.submit(method.run, it, task, client)] = it
+            if not pending:
+                break
+            finished, _ = wait(list(pending), return_when=FIRST_COMPLETED)
+            for fut in finished:
+                handle(fut, pending.pop(fut))
+    except KeyboardInterrupt:
+        stopped_reason = "interrupted (Ctrl+C); in-flight items abandoned, not cached"
+        for fut in pending:
+            fut.cancel()
+    finally:
+        pool.shutdown(wait=False, cancel_futures=True)
+    return stopped_reason, n_errors
 
 
 def main(argv=None) -> int:
@@ -161,19 +277,14 @@ def main(argv=None) -> int:
     tv = task.variant  # e.g. "banking77" or "banking77-k5-s0"
     run_id = safe(f"{tv}__{a.method}__{a.model}__{method.prompt_version}__n{a.n}_seed{a.seed}")
     # one cache file per (base task, method, model); keys carry the variant
-    cache_path = CACHE_DIR / f"{safe(a.task)}__{safe(a.method)}__{safe(a.model)}.jsonl"
-    cache = load_cache(cache_path)
+    cache_file = cachepaths.cache_path(a.task, a.method, a.model, CACHE_DIR)  # writes go here
+    cache = load_cache_for(a.task, a.method, a.model)
     key = lambda it: cache_key(tv, a.method, a.model, it.id, method.prompt_version)  # noqa: E731
     todo = [it for it in items if key(it) not in cache]
     print(f"[{run_id}] {len(items)} items, {len(items) - len(todo)} cached, {len(todo)} to run")
 
     if method.reuses_answers_from:
-        src = get_method(method.reuses_answers_from)
-        src.bind_task(task)  # the source's prompt_version for this task
-        src_cache = load_cache(CACHE_DIR / f"{safe(a.task)}__{safe(src.name)}__{safe(a.model)}.jsonl")
-        prior = {it.id: src_cache[k] for it in items
-                 if (k := cache_key(tv, src.name, a.model, it.id, src.prompt_version)) in src_cache}
-        method.prepare(prior)
+        prior, src = load_prior(method, task, a.task, tv, a.model, items)
         print(f"  re-using {len(prior)}/{len(items)} cached answers from {src.name}")
 
     price = pricing.price_for(a.model)
@@ -200,9 +311,14 @@ def main(argv=None) -> int:
             print(f"ERROR: {a.method} needs token logprobs, which {a.model} does not expose. "
                   "Use e.g. --model gpt-4.1-mini (see methods/token_logprobs.py).")
             return 1
-        CACHE_DIR.mkdir(exist_ok=True)
+        cache_file.parent.mkdir(parents=True, exist_ok=True)
         consecutive = 0
-        with cache_path.open("a", encoding="utf-8") as f:
+        if a.workers > 1:
+            with cache_file.open("a", encoding="utf-8") as f:
+                stopped_reason, n_errors = run_concurrent(
+                    a, tv, method, task, client, todo, cache, f, spent)
+        else:
+          with cache_file.open("a", encoding="utf-8") as f:
             for i, it in enumerate(todo, 1):
                 if spent >= a.budget_usd:
                     stopped_reason = f"paid-spend budget reached (${spent:.3f} >= ${a.budget_usd:.2f})"
@@ -221,18 +337,7 @@ def main(argv=None) -> int:
                         break
                     continue
                 consecutive = 0
-                rec = {
-                    "key": key(it), "task": a.task, "task_variant": tv, "method": a.method, "model": a.model,
-                    "item_id": it.id, "prompt_version": method.prompt_version,
-                    "input": it.input, "gold": it.gold,
-                    "answer": r.answer, "raw_answer": r.raw_answer, "confidence": r.confidence,
-                    "correct": task.grade(r.answer, it),
-                    "parse_ok": r.parse_ok, "parse_errors": r.parse_errors,
-                    "raw": r.raw, "usage": r.usage,
-                    "extra": {**r.extra, **({"item": im} if (im := task.record_meta(it)) else {})},
-                    "client": client.describe(),
-                    "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                }
+                rec = build_record(a.task, tv, a.method, a.model, method, task, it, r, client.describe())
                 spent += pricing.usage_cost(a.model, r.usage) or 0.0
                 f.write(json.dumps(rec, ensure_ascii=False) + "\n")
                 f.flush()

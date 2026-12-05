@@ -1,4 +1,4 @@
-"""Cost estimate for the second held-out test (paper/heldout2_plan.md). No API calls; reads results/ only.
+"""Cost estimate for the second held-out test (preregistration/heldout2_plan.md). No API calls; reads results/ only.
 
     python -m analysis.heldout2_costs
 

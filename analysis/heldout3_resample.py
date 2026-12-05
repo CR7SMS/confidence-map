@@ -14,7 +14,7 @@ stacks cross-fitted on the calibration half, same records and two-way cluster bo
 Items without a usable resample are dropped from the unit (reported), so SELF / SELF+P are re-evaluated on the same
 items; d_peer is printed as a check against test 3's +0.0325. No decision; no API calls.
 
-    python -m analysis.heldout3_resample                    # 12 test-3 datasets -> paper/heldout3_resample.md
+    python -m analysis.heldout3_resample                    # 12 test-3 datasets -> reports/heldout3_resample.md
     python -m analysis.heldout3_resample --tasks sst2 mnli  # any datasets with vn_resample cached (check only)
 """
 
@@ -32,7 +32,7 @@ from analysis import paper_tables as P
 from analysis import review_checks as R
 
 RS_METHOD, RS_VERSION = "vn_resample", "v1_t1"
-OUT_MD = P.ROOT / "paper" / "heldout3_resample.md"
+OUT_MD = P.ROOT / "reports" / "heldout3_resample.md"
 OUT_CSV = "heldout3_resample_records.csv"
 
 CONTRASTS = {  # column -> (label, new, old)

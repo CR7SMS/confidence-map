@@ -40,6 +40,7 @@ subset is never scored on the same items that were used to select it.
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import random
 import re
@@ -50,6 +51,8 @@ from itertools import combinations
 from pathlib import Path
 
 import numpy as np
+
+from harness.cachepaths import iter_cache_files
 
 ROOT = Path(__file__).resolve().parent.parent
 CACHE_DIR = ROOT / "cache"
@@ -100,7 +103,8 @@ def confusion_stats(task_name: str, model: str = SOURCE_MODEL) -> tuple[Counter,
     """(errors per unordered pair, opportunities per unordered pair, item ids used)."""
     errors, opps, used = Counter(), Counter(), set()
     lab_cache: dict[str, list[str] | None] = {}
-    for path in sorted(CACHE_DIR.glob(f"{task_name}__*__{model}.jsonl")):
+    for path in (p for p in iter_cache_files(CACHE_DIR, task_name)
+                 if fnmatch.fnmatchcase(p.name, f"{task_name}__*__{model}.jsonl")):
         with path.open(encoding="utf-8") as f:
             for line in f:
                 if not line.strip():

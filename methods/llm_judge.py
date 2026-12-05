@@ -29,12 +29,15 @@ pricing.py prices each call at its own model's rate.
 from __future__ import annotations
 
 import re
+import threading
 
 from models import ModelClient, get_client
 from tasks import Item, Task
 
-from .base import ConfidenceMethod, MethodResult, answer_errors, extract_json_object, sum_usage
+from .base import ConfidenceMethod, MethodResult, answer_errors, extract_json_object, sum_usage, norm
 from .verbalized_numeric import first_answer, parse_confidence
+
+_CLIENT_LOCK = threading.Lock()  # guards lazy judge/critic client creation (harness.run --workers)
 
 
 def usage_by_model(groups: dict[str, list]) -> dict[str, dict]:
@@ -45,6 +48,12 @@ def usage_by_model(groups: dict[str, list]) -> dict[str, dict]:
             u = sum_usage(gens)
             out[m] = {"n_calls": u["n_calls"], "input_tokens": u["input_tokens"], "output_tokens": u["output_tokens"]}
     return out
+
+
+def model_name(client: ModelClient) -> str:
+    """Full configured name ("deepinfra/<id>") when the client has one, else client.model:
+    the key pricing.py looks prices up by."""
+    return getattr(client, "name", None) or client.model
 
 
 def parse_p_correct(text: str) -> tuple[float | None, str | None, list[str]]:
@@ -67,6 +76,7 @@ class LLMJudge(ConfidenceMethod):
     name = "llm_judge"
     reuses_answers_from = "verbalized_numeric"
     est_calls_per_item = 1  # new calls when the answer is re-used
+    # (the judge model's price is not known to run.py's pre-run estimate, which prices the answering model)
 
     def __init__(self, judge_model: str | None = None):
         self.judge_model = judge_model  # None = same model as the agent
@@ -96,12 +106,17 @@ class LLMJudge(ConfidenceMethod):
     def judge_client(self, client: ModelClient) -> ModelClient:
         if self.judge_model is None or self.judge_model == client.model:
             return client
-        if self._judge_client is None:
-            self._judge_client = get_client(self.judge_model, temperature=0.0,
-                                            max_output_tokens=client.max_output_tokens)
+        with _CLIENT_LOCK:  # lazy init must be once-only under --workers
+            if self._judge_client is None:
+                self._judge_client = get_client(self.judge_model, temperature=0.0,
+                                                max_output_tokens=client.max_output_tokens)
         return self._judge_client
 
+    def require_answer(self, item: Item) -> None:
+        """Hook: raise before any call if the item's answer cannot be re-used (LLMJudgeX)."""
+
     def run(self, item: Item, task: Task, client: ModelClient) -> MethodResult:
+        self.require_answer(item)
         if getattr(task, "trajectory", False):  # judge the cached rollout's transcript (methods/trajectory.py)
             from . import trajectory
             return trajectory.llm_judge(self, item, task, client)
@@ -109,7 +124,7 @@ class LLMJudge(ConfidenceMethod):
             from . import structured
             return structured.llm_judge(self, item, task, client)
         fa = first_answer(self.prior, item, task, client)
-        answer = task.normalize_answer(fa.raw_answer)
+        answer = norm(task, fa.raw_answer, item)
         errors = list(fa.errors) + answer_errors(fa.raw_answer, answer)
         jc = self.judge_client(client)
         judge_gens, conf, reasoning = [], None, None
@@ -122,7 +137,7 @@ class LLMJudge(ConfidenceMethod):
         usage = sum_usage(gens)
         usage["n_calls_reused"] = 0 if fa.gens else 1
         if jc is not client:
-            usage["by_model"] = usage_by_model({client.model: fa.gens, jc.model: judge_gens})
+            usage["by_model"] = usage_by_model({model_name(client): fa.gens, model_name(jc): judge_gens})
             usage["model_version"] = fa.gens[-1].model if fa.gens else None
         return MethodResult(
             answer=answer, confidence=conf, raw=[fa.raw_text] + [g.text for g in judge_gens], usage=usage,
@@ -131,3 +146,65 @@ class LLMJudge(ConfidenceMethod):
                    "judge_model_version": judge_gens[-1].model if judge_gens else None,
                    "agent_confidence": fa.confidence, "judge_reasoning": reasoning},
         )
+
+
+CROSS_JUDGE_MODEL = "deepinfra/deepseek-ai/DeepSeek-V3.2"
+
+
+class LLMJudgeX(LLMJudge):
+    """Cross-model judge: the llm_judge protocol (same prompts, same re-used
+    verbalized_numeric answer, judge never sees the gold answer) with ONE fixed
+    judge model, DeepSeek-V3.2, for every answering model. Cached separately
+    (method key llm_judge_x; the judge is also part of prompt_version).
+
+    Cost per item = the judge call at DeepSeek prices (usage["by_model"]); the
+    re-used answer call is added by the analysis (analysis/map.method_costs) from
+    the answering model's verbalized_numeric run, as for every re-using method.
+    Never makes a fresh answer call: an item without a usable cached answer
+    raises (run.py logs it as an error and does not cache it)."""
+
+    name = "llm_judge_x"
+
+    def __init__(self):
+        super().__init__(judge_model=CROSS_JUDGE_MODEL)
+
+    def require_answer(self, item: Item) -> None:
+        rec = self.prior.get(item.id)
+        if rec is None or rec.get("raw_answer") is None:
+            raise RuntimeError("no cached verbalized_numeric answer for this item (cross-judge never "
+                               "makes a fresh answer call)")
+
+
+# Judge-ablation judges (analysis/judge_ablation.py): the llm_judge_x protocol with the judge model as a
+# parameter. One method key per judge (llm_judge_by_<short>), so each judge has its own cache files and
+# run rows; llm_judge_x itself (DeepSeek-V3.2) is unchanged.
+JUDGE_BY_MODELS = {
+    "llama8b": "deepinfra/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo",
+    "llama70b": "deepinfra/meta-llama/Llama-3.3-70B-Instruct-Turbo",
+    "qwen30b": "deepinfra/Qwen/Qwen3-30B-A3B",
+    "qwen235b": "deepinfra/Qwen/Qwen3-235B-A22B-Instruct-2507",
+    "sonnet55": "claude-sonnet-5-5",  # stronger/different-family judge (mid-budget branch of the guide)
+    "opus55": "claude-opus-5-5",  # stronger judge for Sonnet's answers
+    "gpt41": "gpt-4.1",  # weaker judge for Sonnet's answers (reverse direction)
+}
+
+
+class LLMJudgeBy(LLMJudgeX):
+    """llm_judge_x with a configurable judge model (same prompt, re-used VN answer, judge never sees gold).
+    Subclasses (make_judge_by) fix `judge_model` and `name`; the judge is part of prompt_version."""
+
+    name = "llm_judge_by"
+    default_judge: str | None = None
+
+    def __init__(self, judge_model: str | None = None):
+        judge_model = judge_model or self.default_judge
+        if judge_model is None:
+            raise ValueError("LLMJudgeBy needs a judge model")
+        LLMJudge.__init__(self, judge_model=judge_model)
+
+
+def make_judge_by(short: str, model: str) -> type[LLMJudgeBy]:
+    return type(f"LLMJudgeBy_{short}", (LLMJudgeBy,), {"name": f"llm_judge_by_{short}", "default_judge": model})
+
+
+JUDGE_BY_CLASSES = {f"llm_judge_by_{s}": make_judge_by(s, m) for s, m in JUDGE_BY_MODELS.items()}

@@ -32,7 +32,7 @@ import math
 from models import ModelClient
 from tasks import Item, Task
 
-from .base import ConfidenceMethod, MethodResult, answer_errors, sum_usage
+from .base import ConfidenceMethod, MethodResult, answer_errors, sum_usage, norm
 
 
 def sequence_prob(logprobs: list[dict]) -> float:
@@ -76,7 +76,7 @@ class TokenLogprobs(ConfidenceMethod):
             return structured.token_logprobs(item, task, client)
         gen = client.generate(self.build_prompt(item, task), logprobs=True, temperature=0.0)
         raw_answer = gen.text.strip() or None
-        answer = task.normalize_answer(raw_answer)
+        answer = norm(task, raw_answer, item)
         errors = answer_errors(raw_answer, answer)
         conf, extra = None, {}
         if gen.logprobs:

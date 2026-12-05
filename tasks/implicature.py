@@ -1,5 +1,5 @@
 """Conversational implicature (LUDWIG): does the indirect response mean yes or no? (classifier agent, k = 2).
-HELD-OUT-2 task family (docs/heldout2_datasets.md).
+HELD-OUT-2 task family (preregistration/heldout2_datasets.md).
 
 Data: Ruis et al. 2023 "The Goldilocks of Pragmatic Understanding" (NeurIPS 2023), LUDWIG dataset (GitHub
 ucl-dark/ludwig, MIT; HF card UCL-DARK/ludwig CC-BY-4.0), pinned at commit db7fb3827205ff0fac04ab8f7fefa8b7b95e0cd8,

@@ -26,15 +26,12 @@ Same design as tasks/humanevalplus.py (subclassed; that module is unchanged):
 - Functional self-consistency: the test module minus its final assertion loop
   (so `inputs` and any imports / ref_func exist), then each sample's outputs
   on up to MAX_SIG_INPUTS inputs are hashed (humanevalplus.SIG_TEMPLATE).
-- Execution results are cached in cache/mbppplus__exec.jsonl.
+- Execution results are cached in cache/mbppplus_exec/exec.jsonl.
 """
 
 from __future__ import annotations
 
-import json
-import os
 import re
-import threading
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 from functools import cached_property, lru_cache
@@ -43,7 +40,8 @@ from typing import Any
 
 from . import sandbox
 from .base import Item
-from .humanevalplus import MAX_SIG_INPUTS, PASS, SIG, SIG_KIND, SIG_TEMPLATE, ExecCache, HumanEvalPlus
+from .humanevalplus import (MAX_SIG_INPUTS, PASS, SIG, SIG_KIND, SIG_TEMPLATE, ExecCache, HumanEvalPlus,
+                            LockedExecCache as _LockedExecCache)
 
 HF_REVISION = "b2d74c91837c3f2a20c1299ae98133cbe7cfa077"
 DATA_URL = ("https://huggingface.co/datasets/evalplus/mbppplus/resolve/"
@@ -85,30 +83,6 @@ def preamble_of(test: str) -> str | None:
     imports, helpers, `inputs` (and `results` / ref_func). Text only."""
     ms = list(_LOOP.finditer(test))
     return test[:ms[-1].start()] if ms else None
-
-
-class _LockedExecCache(ExecCache):
-    """ExecCache whose appends are serialized within a process (items are
-    graded on threads) and written as one unbuffered O_APPEND write each, to
-    keep lines from different processes from interleaving (readers still
-    skip a torn line and just re-run that entry)."""
-    _lock = threading.Lock()
-
-    def get(self, kind: str, task_id: str, code: str, run) -> dict:
-        k = self.key(kind, task_id, code)
-        if k not in self.d:
-            r = {"key": k, "kind": kind, "task_id": task_id, **run()}
-            with self._lock:
-                if k not in self.d:
-                    self.path.parent.mkdir(parents=True, exist_ok=True)
-                    data = (json.dumps(r, ensure_ascii=False) + "\n").encode("utf-8")
-                    fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0))
-                    try:
-                        os.write(fd, data)
-                    finally:
-                        os.close(fd)
-                    self.d[k] = r
-        return self.d[k]
 
 
 class MbppPlus(HumanEvalPlus):

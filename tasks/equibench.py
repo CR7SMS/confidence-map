@@ -1,5 +1,5 @@
 """EquiBench: are the two programs semantically equivalent? (classifier agent, k = 2). HELD-OUT-3 task family
-(docs/heldout3_datasets.md).
+(preregistration/heldout3_datasets.md).
 
 Data: Wei et al. 2025 EquiBench, HF "anjiangwei/EquiBench-Datasets" (MIT card; the GitHub code repository
 Anjiang-Wei/equibench is Apache-2.0) pinned at revision 620244852a8bf20614265647ab751219dfc35094, files

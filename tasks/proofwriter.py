@@ -1,5 +1,5 @@
 """ProofWriter, closed-world assumption, proof depth 3-5: is the statement true given the theory? (classifier agent,
-k = 2). HELD-OUT-3 task family (docs/heldout3_datasets.md).
+k = 2). HELD-OUT-3 task family (preregistration/heldout3_datasets.md).
 
 Data: Tafjord et al. 2021 ProofWriter, AI2 release V2020.12.3 (https://allenai.org/data/proofwriter ->
 aristo-data-public S3 zip, 214,185,889 bytes, ETag "abe79e94eb3205ff0978c88eeffaeedc-26"), file

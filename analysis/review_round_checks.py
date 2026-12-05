@@ -11,7 +11,7 @@ no API calls (cached results only). Nothing here changes a registered decision.
     E  Development: self-consistency comparison (Section 3.3) over 20 cross-fitting splits instead of split 0, every
        score evaluated on exactly the same items.
 
-    python -m analysis.review_round_checks          -> paper/review_round_checks.md
+    python -m analysis.review_round_checks          -> reports/review_round_checks.md
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from analysis import paper_tables as P
 from analysis import review_checks as R
 from analysis import v3_results as V
 
-OUT_MD = P.ROOT / "paper" / "review_round_checks.md"
+OUT_MD = P.ROOT / "reports" / "review_round_checks.md"
 THRESH = (1.0, 2.0, 3.0, 5.0)
 L2S = (0.01, 0.1, 1.0, 10.0, 100.0)
 

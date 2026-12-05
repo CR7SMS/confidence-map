@@ -48,7 +48,7 @@ from typing import Any
 from models import ModelClient
 from tasks import Item, Task
 
-from .base import ConfidenceMethod, MethodResult, answer_errors, sum_usage
+from .base import ConfidenceMethod, MethodResult, answer_errors, sum_usage, norm
 
 # ---- verbatim (paper, Table "P(True) Scoring Prompt")
 PTRUE_PROMPT = (
@@ -229,13 +229,16 @@ def bc2_spec(task: Task, unit_key: str | None = None) -> dict[str, str]:
     at = task.agent_type
     if at == "classifier":
         inp = getattr(task, "input_name", "input").lower()
-        return {"agent": "intent-classification agent", "did": f"assigned the correct intent label to the {inp}",
-                "did_not": f"did not assign the correct intent label to the {inp}",
-                "criteria": f"the label it chose is the one intent label from the list that matches the {inp}, "
+        ln = getattr(task, "label_noun", "intent")
+        return {"agent": f"{ln}-classification agent", "did": f"assigned the correct {ln} label to the {inp}",
+                "did_not": f"did not assign the correct {ln} label to the {inp}",
+                "criteria": f"the label it chose is the one {ln} label from the list that matches the {inp}, "
                             "copied exactly",
                 "failures": "A related but different label, a label that is too broad or too narrow, or a label "
                             "that is not in the list"}
     if at == "extraction":
+        if hasattr(task, "bc2_spec"):  # task-specific rendering (e.g. bc5cdr); SROIE keeps the one below
+            return task.bc2_spec(unit_key)
         from tasks.sroie import FIELD_DESC
         f = unit_key or "field"
         desc = FIELD_DESC.get(f, "the field")
@@ -334,7 +337,7 @@ class _ReflexiveBC(ConfidenceMethod):
         rec = self.prior.get(item.id)
         raw = rec.get("raw_answer") if rec is not None else None
         source = "reused:verbalized_numeric" if raw is not None else "missing"
-        answer = task.normalize_answer(raw)
+        answer = norm(task, raw, item)
         errors = ([] if raw is not None else ["no cached verbalized_numeric answer"]) + answer_errors(raw, answer)
         gens, texts, conf, extra = [], [], None, {"answer_source": source}
         if answer is not None:
@@ -382,7 +385,7 @@ class _ReflexiveBC(ConfidenceMethod):
         if self.prompt_version == "bc2":  # task-adapted prompts (bind_task); bc1 below is unchanged
             return self.run_bc2(item, task, client)
         raw, source, gens, errors = self.get_answer(item, task, client)
-        answer = task.normalize_answer(raw)
+        answer = norm(task, raw, item)
         errors = list(errors) + answer_errors(raw, answer)
         conf, info, texts = None, {}, []
         n_rollout = len(gens)

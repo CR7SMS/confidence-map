@@ -1,4 +1,4 @@
-"""PubMedQA yes/no (classifier agent, k = 2). HELD-OUT-2 task family (docs/heldout2_datasets.md).
+"""PubMedQA yes/no (classifier agent, k = 2). HELD-OUT-2 task family (preregistration/heldout2_datasets.md).
 
 Data: Jin et al. 2019 PubMedQA (MIT), expert-labeled subset PQA-L, HF "qiaojin/PubMedQA" pinned at revision
 9001f2853fb87cab8d220904e0de81ac6973b318, file pqa_labeled/train-00000-of-00001.parquet (1,000 questions:

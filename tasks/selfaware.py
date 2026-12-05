@@ -1,5 +1,5 @@
 """SelfAware: is the question answerable? (classifier agent, k = 2). HELD-OUT-3 task family
-(docs/heldout3_datasets.md).
+(preregistration/heldout3_datasets.md).
 
 Data: Yin et al. 2023 "Do Large Language Models Know What They Don't Know?" (Findings ACL 2023), GitHub
 yinzhangyue/SelfAware (code Apache-2.0; README: data under CC-BY-SA-4.0) pinned at commit
@@ -7,7 +7,7 @@ yinzhangyue/SelfAware (code Apache-2.0; README: data under CC-BY-SA-4.0) pinned 
 1,031 unanswerable; source "SelfAware" (collected from online Q&A sites) 1,032 rows, all unanswerable but one; the
 others from SQuAD, HotpotQA and TriviaQA, all answerable). Input = the question only; label answerable /
 unanswerable (field `answerable`). Caveat: the label is almost perfectly confounded with the source, see
-docs/heldout3_datasets.md. Item ids are the 0-based index in
+preregistration/heldout3_datasets.md. Item ids are the 0-based index in
 "example"; record_meta gives the source. The run samples `--n 1000 --seed 0`.
 """
 

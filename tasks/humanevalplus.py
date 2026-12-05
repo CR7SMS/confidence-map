@@ -28,7 +28,8 @@ Downloaded as one JSON-lines file into data/humanevalplus/.
   errors) are hashed into a behaviour signature; confidence = share of the N
   samples in the largest signature cluster (see vote_answers).
 - Execution results are cached by a hash of (kind, problem, code) in
-  cache/humanevalplus__exec.jsonl, so re-grading (--report-only) does not
+  cache/humanevalplus_exec/exec.jsonl (a sub-directory: harness.pricing.cache_spend json-parses every
+  cache/*.jsonl, and concurrent appends can tear a line), so re-grading (--report-only) does not
   re-run code.
 - n: the whole dataset is 164 problems (< 200).
 """
@@ -38,7 +39,9 @@ from __future__ import annotations
 import ast
 import hashlib
 import json
+import os
 import re
+import threading
 import urllib.request
 from collections import Counter
 from functools import cached_property, lru_cache
@@ -50,7 +53,7 @@ from .base import Item, Task
 
 DATA_URL = "https://huggingface.co/datasets/evalplus/humanevalplus/resolve/main/test.jsonl"
 DATA_DIR = Path(__file__).resolve().parent.parent / "data" / "humanevalplus"
-EXEC_CACHE = Path(__file__).resolve().parent.parent / "cache" / "humanevalplus__exec.jsonl"
+EXEC_CACHE = Path(__file__).resolve().parent.parent / "cache" / "humanevalplus_exec" / "exec.jsonl"
 PASS = "__CM_PASS__"
 SIG = "__CM_SIG__"
 MAX_SIG_INPUTS = 200
@@ -142,10 +145,34 @@ class ExecCache:
         k = self.key(kind, task_id, code)
         if k not in self.d:
             r = {"key": k, "kind": kind, "task_id": task_id, **run()}
-            self.path.parent.mkdir(exist_ok=True)
+            self.path.parent.mkdir(parents=True, exist_ok=True)
             with self.path.open("a", encoding="utf-8") as f:
                 f.write(json.dumps(r, ensure_ascii=False) + "\n")
             self.d[k] = r
+        return self.d[k]
+
+
+class LockedExecCache(ExecCache):
+    """ExecCache whose appends are serialized within a process (items are
+    graded on threads) and written as one unbuffered O_APPEND write each, to
+    keep lines from different processes from interleaving (readers still
+    skip a torn line and just re-run that entry)."""
+    _lock = threading.Lock()
+
+    def get(self, kind: str, task_id: str, code: str, run) -> dict:
+        k = self.key(kind, task_id, code)
+        if k not in self.d:
+            r = {"key": k, "kind": kind, "task_id": task_id, **run()}
+            with self._lock:
+                if k not in self.d:
+                    self.path.parent.mkdir(parents=True, exist_ok=True)
+                    data = (json.dumps(r, ensure_ascii=False) + "\n").encode("utf-8")
+                    fd = os.open(self.path, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_BINARY", 0))
+                    try:
+                        os.write(fd, data)
+                    finally:
+                        os.close(fd)
+                    self.d[k] = r
         return self.d[k]
 
 
@@ -162,7 +189,7 @@ class HumanEvalPlus(Task):
 
     @cached_property
     def exec_cache(self) -> ExecCache:
-        return ExecCache()
+        return LockedExecCache()
 
     # ------------------------------------------------------------ data
     @cached_property

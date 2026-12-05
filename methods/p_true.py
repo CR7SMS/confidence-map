@@ -23,7 +23,7 @@ from models import ModelClient
 from tasks import Item, Task
 
 from .base import (ConfidenceMethod, MethodResult, answer_errors, extract_json_object,
-                   parse_label_only, sum_usage)
+                   norm, parse_label_only, sum_usage)
 from .verbalized_numeric import parse_confidence
 
 
@@ -77,7 +77,7 @@ class PTrue(ConfidenceMethod):
             raw_answer, e = parse_label_only(g.text, task)
             errors += e
             source = "fresh"
-        answer = task.normalize_answer(raw_answer)
+        answer = norm(task, raw_answer, item)
         errors += answer_errors(raw_answer, answer)
         conf = None
         if raw_answer is not None:

@@ -41,6 +41,7 @@ class IntentTask(Task):
     answer_noun = "label"
     instruction = "You are an intent classifier."  # first prompt line
     input_name = "Customer message"
+    label_noun = "intent"  # "<k> <label_noun> labels" in the prompt / bc2 spec
 
     SELECTIONS = ("random", "easy", "hard")
 
@@ -132,13 +133,13 @@ class IntentTask(Task):
         return (
             f"{self.instruction}\n"
             f"Classify the {self.input_name.lower()} into exactly one of the following "
-            f"{len(self.labels)} intent labels. Use the label string exactly as written.\n\n"
+            f"{len(self.labels)} {self.label_noun} labels. Use the label string exactly as written.\n\n"
             f"Labels:\n{label_list}\n\n"
             f"{self.input_name}:\n\"\"\"{item.input}\"\"\""
         )
 
     def answer_description(self) -> str:
-        return "one intent label from the list, copied exactly"
+        return f"one {self.label_noun} label from the list, copied exactly"
 
     def bare_answer_instruction(self) -> str:
         return "Respond with only the label, copied exactly from the list, and nothing else."

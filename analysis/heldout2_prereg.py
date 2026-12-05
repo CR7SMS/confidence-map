@@ -1,9 +1,9 @@
 """Pre-registered held-out test 2: does adding a PEER's converted verbalized confidence to the answerer's own
-self-signal stack help, in the peer zone? (docs/preregistration_heldout2.md). No API calls.
+self-signal stack help, in the peer zone? (preregistration/preregistration_heldout2.md). No API calls.
 
     python -m analysis.heldout2_prereg --derive-frozen   # re-derive FROZEN from the 9 EXISTING datasets (check only)
     python -m analysis.heldout2_prereg                   # confirmatory analysis on the 12 new datasets ->
-                                                         #   paper/heldout2_results.md, paper/tables/heldout2_records.csv
+                                                         #   reports/heldout2_results.md, reports/tables/heldout2_records.csv
 
 Frozen definitions (do not edit after the pre-registration commit; any change is a deviation to be reported):
 - Answerer A, peer B (ordered pairs of MODELS6, A != B), dataset t. Items = A's verbalized_numeric (VN) items with a
@@ -388,7 +388,7 @@ def run(c: dict, tasks=HELDOUT2, models=MODELS6, frozen=None, nb: int = NB):
 def render(res: dict, T: pd.DataFrame) -> str:
     f = lambda d: (f"{d['est']:+.4f} [{d['lo']:+.4f}, {d['hi']:+.4f}]; one-sided p {d['p_one_sided']:.4f}; "  # noqa
                    f"{d['n_records']} records, {d['n_cells']} cells, {d['n_datasets']} datasets")
-    L = ["# Held-out test 2: peer-augmented self stack (pre-registered: docs/preregistration_heldout2.md)\n",
+    L = ["# Held-out test 2: peer-augmented self stack (pre-registered: preregistration/preregistration_heldout2.md)\n",
          f"Datasets: {', '.join(HELDOUT2)}; models: {', '.join(P.MODELS.get(m, m) for m in MODELS6)}\n",
          f"**H1 (primary, version b, frozen weights)** peer zone AUROC(SELF+P) - AUROC(SELF): {f(res['H1'])} -> "
          f"**{res['H1']['verdict']}**\n",
@@ -418,7 +418,7 @@ def main(argv=None) -> int:
         raise SystemExit("FROZEN not set")
     c = load(HELDOUT2)
     units, T, res = run(c)
-    (P.ROOT / "paper" / "heldout2_results.md").write_text(render(res, T), encoding="utf-8")
+    (P.ROOT / "reports" / "heldout2_results.md").write_text(render(res, T), encoding="utf-8")
     P.OUT.mkdir(parents=True, exist_ok=True)
     T.to_csv(P.OUT / "heldout2_records.csv", index=False)
     print(render(res, T))

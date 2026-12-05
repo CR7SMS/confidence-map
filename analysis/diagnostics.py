@@ -25,7 +25,7 @@ Tests: Spearman correlations (cell bootstrap CIs, permutation p), partial
 Spearman controlling for accuracy, task-centred (within-task) Spearman, and
 leave-one-model-out threshold rules vs fixed baselines.
 
-Writes paper/diagnostics.md and paper/diagnostics.csv (one row per cell and
+Writes reports/diagnostics.md and reports/diagnostics.csv (one row per cell and
 run selection: "n200" = Matrix 1's runs, "maxn" = the largest-n run per cell).
 """
 
@@ -45,7 +45,7 @@ from harness import metrics as M
 from harness import store
 
 ROOT = Path(__file__).resolve().parent.parent
-PAPER_DIR = ROOT / "paper"
+PAPER_DIR = ROOT / "reports"
 
 TASKS = ["banking77", "clinc150", "sroie", "bfcl", "humanevalplus", "mbppplus", "rewardbench", "rewardbench-flip"]
 MODELS = {
@@ -53,6 +53,7 @@ MODELS = {
     "deepinfra/meta-llama/Meta-Llama-3.1-8B-Instruct-Turbo": "Llama-3.1-8B",
     "deepinfra/meta-llama/Llama-3.3-70B-Instruct-Turbo": "Llama-3.3-70B",
     "deepinfra/Qwen/Qwen3-235B-A22B-Instruct-2507": "Qwen3-235B",
+    "deepinfra/Qwen/Qwen3-30B-A3B": "Qwen3-30B",
 }
 METHODS = ["verbalized_numeric", "verbalized_categorical", "self_consistency", "p_true", "token_logprobs",
            "llm_judge", "adversarial"]

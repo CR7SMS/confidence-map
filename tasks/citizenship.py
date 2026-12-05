@@ -1,5 +1,5 @@
 """LegalBench international_citizenship_questions: closed-book yes/no questions on national citizenship law
-(classifier agent, k = 2). HELD-OUT-2 task family (docs/heldout2_datasets.md).
+(classifier agent, k = 2). HELD-OUT-2 task family (preregistration/heldout2_datasets.md).
 
 Data: Guha et al. 2023 LegalBench, task international_citizenship_questions (built from the GLOBALCIT Citizenship
 Law Dataset; CC-BY-4.0 per the LegalBench task table and the HF card), HF "nguha/legalbench" pinned at revision

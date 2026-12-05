@@ -1,4 +1,4 @@
-"""FEVER closed-book claim verification (classifier agent, k = 2). HELD-OUT task family (docs/heldout_datasets.md).
+"""FEVER closed-book claim verification (classifier agent, k = 2). HELD-OUT task family (preregistration/heldout_datasets.md).
 
 Data: Thorne et al. 2018 FEVER 1.0 (CC-BY-SA-3.0; Wikipedia-derived), as packaged with gold evidence by HF
 "copenlu/fever_gold_evidence" pinned at revision a6b8d891d393e97a4efac791afffb2d7de5e57c6, file valid.jsonl

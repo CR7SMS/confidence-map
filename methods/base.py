@@ -62,6 +62,14 @@ class ConfidenceMethod(ABC):
         ...
 
 
+def norm(task: Task, raw: Any, item: Item | None = None) -> Any:
+    """task.normalize_answer(raw), item-aware for tasks that set `item_aware_normalize` (e.g. Winogrande,
+    where the model sometimes answers with the option text instead of its letter)."""
+    if item is not None and getattr(task, "item_aware_normalize", False):
+        return task.normalize_answer(raw, item)
+    return task.normalize_answer(raw)
+
+
 def parse_label_only(text: str, task: Task) -> tuple[Any, list[str]]:
     """Parse {"<answer_field>": "..."} (JSON, with a regex fallback).
     Returns (raw_answer, errors)."""

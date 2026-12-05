@@ -1,5 +1,5 @@
 """CLadder: formal causal-inference yes/no questions over a stated causal graph with probabilities (classifier agent,
-k = 2). HELD-OUT-2 task family (docs/heldout2_datasets.md).
+k = 2). HELD-OUT-2 task family (preregistration/heldout2_datasets.md).
 
 Data: Jin et al. 2023 CLadder (NeurIPS 2023; MIT, GitHub causalNLP/cladder), HF "causal-nlp/CLadder" pinned at
 revision 18d684e444ed07cc57ae0f3a91ee983a79b8119a, file data/cladder-v1-prompts.json (10,112 full prompts: the

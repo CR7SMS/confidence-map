@@ -36,6 +36,8 @@ PROVIDERS: dict[str, tuple[str, str | None, bool]] = {
 # instruct behaviour, so thinking is switched off.
 EXTRA_BODY: dict[str, dict] = {
     "deepinfra/Qwen/Qwen3.5-9B": {"chat_template_kwargs": {"enable_thinking": False}},
+    # Qwen3-30B-A3B is a hybrid thinking model (logprobs only work with thinking off)
+    "deepinfra/Qwen/Qwen3-30B-A3B": {"chat_template_kwargs": {"enable_thinking": False}},
 }
 
 
@@ -43,7 +45,25 @@ def is_open_model(model: str) -> bool:
     return model.split("/", 1)[0] in PROVIDERS and "/" in model
 
 
+# DeepInfra sometimes appends the end-of-turn token to the reply text and/or to
+# the token-logprob list; it is not part of the answer.
+TRAILING_SPECIAL = ("<|eot_id|>", "<|im_end|>", "<|endoftext|>")
+
+
+def trim_special_tail(gen):
+    """Strip one trailing special token from gen.text and drop the matching
+    final logprob entry (in place; returns gen). Idempotent."""
+    tail = next((t for t in TRAILING_SPECIAL if gen.text.endswith(t)), None)
+    if tail:
+        gen.text = gen.text[: -len(tail)]
+    lp = gen.logprobs
+    if lp and lp[-1].get("token") in TRAILING_SPECIAL:
+        gen.logprobs = lp[:-1] or None
+    return gen
+
+
 class OpenAICompatClient(OpenAIClient):
+    sends_seed = False  # DeepInfra seed support unconfirmed; sync calls need no per-request distinction
     def __init__(self, model: str, **kw):
         provider, model_id = model.split("/", 1)
         base_url, key_env, logprobs = PROVIDERS[provider]
@@ -58,10 +78,10 @@ class OpenAICompatClient(OpenAIClient):
         self.extra_body = EXTRA_BODY.get(model)
         self.client = OpenAI(base_url=base_url, api_key=api_key)
 
-    def _generate_once(self, prompt, json_mode, logprobs, temperature):
-        gen = super()._generate_once(prompt, json_mode, logprobs, temperature)
+    def _generate_once(self, prompt, json_mode, logprobs, temperature, request_tag=None):
+        gen = super()._generate_once(prompt, json_mode, logprobs, temperature, request_tag)
         gen.model = self.name
-        return gen
+        return trim_special_tail(gen)
 
     def describe(self):
         return {**super().describe(), "model": self.name}

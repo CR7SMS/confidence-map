@@ -1,5 +1,5 @@
 """ETHICS commonsense morality, hard test set, short scenarios (classifier agent, k = 2). HELD-OUT-2 task family
-(docs/heldout2_datasets.md).
+(preregistration/heldout2_datasets.md).
 
 Data: Hendrycks et al. 2021 ETHICS (MIT), HF "hendrycks/ethics" pinned at revision
 b8b47c589f8bee77175b8648e5497278b68da48a, file data/commonsense/test_hard.csv (3,964 rows; adversarially filtered

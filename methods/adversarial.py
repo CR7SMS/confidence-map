@@ -26,7 +26,7 @@ from typing import Any
 from models import ModelClient
 from tasks import Item, Task
 
-from .base import ConfidenceMethod, MethodResult, answer_errors, extract_json_object, sum_usage
+from .base import ConfidenceMethod, MethodResult, answer_errors, extract_json_object, sum_usage, norm
 from .verbalized_numeric import first_answer, parse_confidence
 
 
@@ -68,6 +68,17 @@ class Adversarial(ConfidenceMethod):
 
     def prepare(self, prior_records: dict[str, dict]) -> None:
         self.prior = prior_records
+
+    attack_max_tokens: int | None = None  # per-call output cap for the attack step (adv_short); None = client default
+
+    def attack_call(self, client: ModelClient, prompt: str):
+        if self.attack_max_tokens is None:
+            return client.generate(prompt, json_mode=True)
+        old, client.max_output_tokens = client.max_output_tokens, self.attack_max_tokens
+        try:
+            return client.generate(prompt, json_mode=True)
+        finally:
+            client.max_output_tokens = old
 
     def attack_prompt(self, item: Item, task: Task, answer: str) -> str:
         noun = task.answer_noun
@@ -134,14 +145,14 @@ class Adversarial(ConfidenceMethod):
             from . import structured
             return structured.adversarial(self.prior, item, task, client)
         fa = first_answer(self.prior, item, task, client)
-        answer = task.normalize_answer(fa.raw_answer)
+        answer = norm(task, fa.raw_answer, item)
         errors = list(fa.errors) + answer_errors(fa.raw_answer, answer)
         gens, raw = list(fa.gens), [fa.raw_text]
         extra: dict[str, Any] = {"answer_source": fa.source, "initial_confidence": fa.confidence}
         conf = None
         if fa.raw_answer is not None:
             ans = str(fa.raw_answer)
-            g = client.generate(self.attack_prompt(item, task, ans), json_mode=True)
+            g = self.attack_call(client, self.attack_prompt(item, task, ans))
             gens.append(g)
             raw.append(g.text)
             obj = extract_json_object(g.text) or {}

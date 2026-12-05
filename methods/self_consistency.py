@@ -74,13 +74,25 @@ class SelfConsistency(ConfidenceMethod):
             return structured.self_consistency(item, task, client, self.n_samples, self.temperature)
         prompt = self.build_prompt(item, task)
         gens, raws, answers, errs = [], [], [], []
-        for _ in range(self.n_samples):
-            g = client.generate(prompt, json_mode=True, temperature=self.temperature)
+        misses = []
+        for i in range(self.n_samples):
+            # request_tag makes the k byte-identical requests distinct (Batch-API hashes; Claude has no
+            # temperature); the prompt text is unchanged. See models/openai_client.py / anthropic_client.py.
+            try:
+                g = client.generate(prompt, json_mode=True, temperature=self.temperature, request_tag=f"sc{i}")
+            except Exception as e:  # noqa: BLE001
+                if getattr(e, "batch_miss", False):  # harness.batch.NeedResponse: plan ALL samples in one round
+                    misses.append(e)
+                    continue
+                raise
             gens.append(g)
             raw, e = parse_label_only(g.text, task)
             raws.append(raw)
             answers.append(task.normalize_answer(raw))
             errs += e
+        if misses:
+            misses[0].more = [(m.hash, m.kw) for m in misses[1:]]
+            raise misses[0]
         if hasattr(task, "vote_answers"):  # e.g. code: agreement by behaviour on test inputs, not text
             answer, conf, tie, votes = task.vote_answers(answers, item)
         else:

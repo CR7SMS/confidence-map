@@ -1,5 +1,5 @@
 """TabFact: is the statement entailed or refuted by the table? (classifier agent, k = 2). HELD-OUT-3 task family
-(docs/heldout3_datasets.md).
+(preregistration/heldout3_datasets.md).
 
 Data: Chen et al. 2020 TabFact (ICLR 2020; CC-BY-4.0 per the HF card, MIT per GitHub wenhuchen/Table-Fact-Checking),
 HF "wenhu/tab_fact" parquet conversion (branch refs/convert/parquet) pinned at commit

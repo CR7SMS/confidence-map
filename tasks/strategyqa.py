@@ -1,5 +1,5 @@
 """StrategyQA yes/no multi-step (implicit) reasoning, closed-book (classifier agent, k = 2).
-HELD-OUT task family (docs/heldout_datasets.md).
+HELD-OUT task family (preregistration/heldout_datasets.md).
 
 Data: Geva et al. 2021 StrategyQA (MIT), as packaged by HF "ChilleD/StrategyQA" pinned at revision
 705562638fe1d8ca6bb98c66fc8f94d45fda8c83: the original labeled StrategyQA train set (2,290 questions; the official

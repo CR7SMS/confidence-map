@@ -10,7 +10,7 @@ from typing import Any
 from models import ModelClient
 from tasks import Item, Task
 
-from .base import ConfidenceMethod, MethodResult, extract_json_object, sum_usage
+from .base import ConfidenceMethod, MethodResult, extract_json_object, sum_usage, norm
 
 
 def parse_confidence(value: Any) -> tuple[float | None, str | None]:
@@ -116,7 +116,7 @@ class VerbalizedNumeric(ConfidenceMethod):
             return structured.verbalized(item, task, client, "numeric")
         gen = client.generate(self.build_prompt(item, task), json_mode=True)
         raw_answer, conf, errors = parse_answer_confidence(gen.text, task)
-        answer = task.normalize_answer(raw_answer)
+        answer = norm(task, raw_answer, item)
         if raw_answer is None:
             errors.append("answer missing")
         elif answer is None:

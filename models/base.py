@@ -6,10 +6,14 @@ confidence methods never touch provider SDKs directly.
 
 from __future__ import annotations
 
+import threading
 import time
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass, field
 from typing import Any
+
+
+_RATE_LOCK = threading.Lock()  # guards ModelClient._last_call (only held for a timestamp update)
 
 
 class QuotaExhausted(Exception):
@@ -61,24 +65,35 @@ class ModelClient(ABC):
     @abstractmethod
     def _generate_once(self, prompt: str, json_mode: bool, logprobs: bool,
                        temperature: float | None) -> Generation:
+        # Subclasses that support `request_tag` (generate(..., request_tag=...)) also accept it as a keyword;
+        # it is only passed when not None, so clients without it are unaffected.
         ...
 
     def generate(self, prompt: str, json_mode: bool = False, logprobs: bool = False,
-                 temperature: float | None = None) -> Generation:
+                 temperature: float | None = None, request_tag: str | None = None) -> Generation:
         """One model call. `temperature` overrides the client default for this
-        call only (used by sampling methods such as self-consistency)."""
+        call only (used by sampling methods such as self-consistency).
+        `request_tag` (default None = request unchanged) marks a repeat of an otherwise identical request so
+        that request-hash caches (harness/batch.py) do not collapse it onto the first one; Anthropic sends it as
+        Messages `metadata.user_id`, OpenAI-style clients ignore it (their temperature already differs)."""
         if logprobs and not self.supports_logprobs:
             raise NotImplementedError(f"{self.provider} client does not expose logprobs")
         temp = self.temperature if temperature is None else temperature
         last: Exception | None = None
         for attempt in range(self.max_retries):
-            wait = self.min_interval_s - (time.monotonic() - self._last_call)
-            if wait > 0:
-                time.sleep(wait)
-            self._last_call = time.monotonic()
+            # Reserve the next call slot under a lock so --rpm holds globally across worker threads.
+            with _RATE_LOCK:
+                now = time.monotonic()
+                slot = max(now, self._last_call + self.min_interval_s)
+                self._last_call = slot
+            if slot > now:
+                time.sleep(slot - now)
             try:
                 t0 = time.perf_counter()
-                gen = self._generate_once(prompt, json_mode, logprobs, temp)
+                if request_tag is None:
+                    gen = self._generate_once(prompt, json_mode, logprobs, temp)
+                else:
+                    gen = self._generate_once(prompt, json_mode, logprobs, temp, request_tag=request_tag)
                 gen.latency_s = round(time.perf_counter() - t0, 3)
                 gen.model = gen.model or self.model
                 return gen

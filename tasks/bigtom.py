@@ -1,5 +1,5 @@
 """BigToM: theory-of-mind questions about a character's belief or action (classifier agent, k = 2). HELD-OUT-3 task
-family (docs/heldout3_datasets.md).
+family (preregistration/heldout3_datasets.md).
 
 Data: Gandhi et al. 2023 BigToM (NeurIPS 2023 D&B), GitHub cicl-stanford/procedural-evals-tom (MIT, repository
 LICENSE) pinned at commit fe647d680bddb69f738519313bed625f9e93b549, file data/bigtom/bigtom.csv (200 stories, ';'

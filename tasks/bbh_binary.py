@@ -1,4 +1,4 @@
-"""BIG-Bench Hard binary subtasks, pooled (classifier agent, k = 2). HELD-OUT-2 task family (docs/heldout2_datasets.md).
+"""BIG-Bench Hard binary subtasks, pooled (classifier agent, k = 2). HELD-OUT-2 task family (preregistration/heldout2_datasets.md).
 
 Data: Suzgun et al. 2022 BIG-Bench Hard (MIT; derived from BIG-bench, Apache-2.0), as packaged by HF "lukaemon/bbh"
 pinned at revision 982bb89fd79532a8ac676a61fc42eb1aeec63f99 (one test parquet per subtask). Pooled, in this order:

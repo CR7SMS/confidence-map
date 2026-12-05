@@ -1,5 +1,5 @@
 """LegalBench supply_chain_disclosure_* (10 tasks pooled): does the corporate supply-chain disclosure meet the coding
-criterion? (classifier agent, k = 2). HELD-OUT-3 task family (docs/heldout3_datasets.md).
+criterion? (classifier agent, k = 2). HELD-OUT-3 task family (preregistration/heldout3_datasets.md).
 
 Data: Guha et al. 2023 LegalBench, the ten supply_chain_disclosure_{best_practice,disclosed}_{accountability,audits,
 certification,training,verification} tasks (Chilton & Sarfaty; disclosures under the California Transparency in

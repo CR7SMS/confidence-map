@@ -1,4 +1,4 @@
-"""PAWS paraphrase identification (classifier agent, k = 2). HELD-OUT task family (docs/heldout_datasets.md).
+"""PAWS paraphrase identification (classifier agent, k = 2). HELD-OUT task family (preregistration/heldout_datasets.md).
 
 Data: Zhang et al. 2019 PAWS (PAWS-Wiki "labeled_final"), HF "google-research-datasets/paws" pinned at revision
 161ece9501cf0a11f3e48bd356eaa82de46d6a09, test split (8,000 human-labeled sentence pairs; 3,536 paraphrase /

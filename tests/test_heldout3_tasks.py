@@ -1,4 +1,4 @@
-"""Third held-out set of binary tasks (docs/heldout3_datasets.md): parsers on small in-memory fixtures (no network,
+"""Third held-out set of binary tasks (preregistration/heldout3_datasets.md): parsers on small in-memory fixtures (no network,
 no data/), the length filter, determinism, answer parsing, prompts, and no answer leakage. The last tests check the
 exact pool sizes / sample balances on the real data and are skipped when data/ has not been downloaded (they never
 download anything)."""
@@ -251,7 +251,7 @@ def test_prompt_rendering(fx):
 
 
 # ---------------------------------------------------------------------------------------------------- real data
-# Expected after all filters (docs/heldout3_datasets.md): pool kept, n sampled, sample balance (label: count).
+# Expected after all filters (preregistration/heldout3_datasets.md): pool kept, n sampled, sample balance (label: count).
 REAL = {
     "proofwriter": (6706, 1000, {"false": 485, "true": 515}),
     "logicbench": (1520, 1000, {"no": 647, "yes": 353}),

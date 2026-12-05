@@ -1,6 +1,6 @@
-"""Power check for the second pre-registered held-out test (docs/preregistration_heldout2.md). No API calls.
+"""Power check for the second pre-registered held-out test (preregistration/preregistration_heldout2.md). No API calls.
 
-    python -m analysis.heldout2_power [--sims 1000] [--cache DIR]   # -> paper/heldout2_power.md (+ csv)
+    python -m analysis.heldout2_power [--sims 1000] [--cache DIR]   # -> reports/heldout2_power.md (+ csv)
 
 1. Existing evidence. On the 9 existing binary datasets, the exact pre-registered record machinery of
    analysis/heldout2_prereg.py (A's VN/TL/SJ self stack vs the same + p_B; 20 splits x 2 folds; zones on the
@@ -44,7 +44,7 @@ PLAN_ORDER = ["csqa2", "citizenship", "bbh_binary", "ethics_cm", "pubmedqa", "tr
 FINAL_D = 12              # the frozen design: all 12 datasets of PLAN_ORDER, 6 models (no Opus)
 JITTER = 2.0
 GAP_PRUNE = (-15.0, 6.0)
-OUT_MD = P.ROOT / "paper" / "heldout2_power.md"
+OUT_MD = P.ROOT / "reports" / "heldout2_power.md"
 
 
 # ============================================================================ 1. existing evidence

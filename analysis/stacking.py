@@ -45,11 +45,34 @@ Comparisons: paired cluster bootstrap (analysis.uncertainty) of AUROC and
 coverage@95 differences, DeLong (uncertainty.delong_test), Holm across cells.
 Costs from the stored usage records at harness/pricing.py list prices.
 
-Writes paper/stacking.md, paper/stacking.csv (stacking cells),
-paper/stacking_agreement.csv, paper/stacking_frontier.csv and
-paper/figures/stacking_frontier.png. Methods that appear later in the
-results (e.g. p_true_bc / verbalized_bc on more tasks) are picked up
-automatically on re-run.
+History signals (analysis/knn.py): nearest-neighbour "trust score"
+confidence from the same task's labelled past items, embedded LOCALLY
+(fastembed / ONNX, CPU; cache in data/knn_embeddings/, gitignored). knn_* /
+trust_* / knnans_* use the same model's other item folds as history,
+knnx_* the other models' labels on the same task. They are out-of-fold
+features; inside within-cell stacking they are recomputed per outer fold
+(training rows: inner OOF within the training folds), and in LOMO the
+training cells' kNN columns use only their kept (non-test-fold) items, so no
+test label ever reaches a feature. Tiers H-kNN / *+kNN add them (no extra
+LLM call). Section 4 = kNN standalone, section 5 = learning curve
+(reports/figures/knn_learning_curve.png, reports/stacking_knn.csv).
+
+single_call (one call: answer + token logprobs + verbalized confidence):
+its per-item / per-unit TL / VN / VC confidences (see single_call_signals for
+the record layouts understood) become s1_tl / s1_vn / s1_vc (aligned to the
+VN answer) and tier T0-single; left out while no single_call runs exist.
+New tasks in the results tables (VN runs for >= 2 models) are added to TASKS
+automatically (kind 'units' if the task object has grade_units, else
+'label'); EXCLUDE_TASKS lists the deliberate exceptions (bfcl_mt).
+
+Writes reports/stacking.md, reports/stacking.csv (stacking cells),
+reports/stacking_agreement.csv, reports/stacking_frontier.csv,
+reports/stacking_knn.csv and reports/figures/stacking_frontier.png,
+knn_learning_curve.png. Methods that appear later in the results (e.g.
+p_true_bc / verbalized_bc on more tasks) are picked up automatically on
+re-run.
+
+    python -m analysis.stacking [--b 2000] [--embed-model BAAI/bge-small-en-v1.5] [--no-knn]
 """
 
 from __future__ import annotations
@@ -71,30 +94,48 @@ from analysis import uncertainty as U
 from harness import pricing
 
 ROOT = Path(__file__).resolve().parent.parent
-PAPER_DIR = ROOT / "paper"
+PAPER_DIR = ROOT / "reports"
 FIG_DIR = PAPER_DIR / "figures"
 
-TASKS = D.TASKS
+TASKS = list(D.TASKS)  # extended in load() by new tasks found in the results tables
+VARIANT_TASK: dict[str, str] = {}  # variant -> registry task name (filled by load())
+EXCLUDE_TASKS = {"bfcl_mt"}  # multi-turn trajectories: analysed elsewhere (answer = a trajectory)
 MODELS = D.MODELS  # full name -> short
 FULL_OF = {v: k for k, v in MODELS.items()}
 FAMILY = {"rewardbench-flip": "rewardbench"}
 N_CAP = {"mbppplus": 376}  # every other task: largest run with n <= 200 (Matrix 1)
-EXEC_CACHES = {"humanevalplus": ROOT / "cache" / "humanevalplus__exec.jsonl",
+EXEC_CACHES = {"humanevalplus": ROOT / "cache" / "humanevalplus_exec" / "exec.jsonl",
                "mbppplus": ROOT / "cache" / "mbppplus_exec" / "exec.jsonl"}
 CHEAP_CHECKER = "Llama-3.1-8B"
-METHODS = D.METHODS + ["p_true_bc", "verbalized_bc"]
+METHODS = D.METHODS + ["p_true_bc", "verbalized_bc", "single_call", "llm_judge_x"]
 FEAT_OF = {"verbalized_numeric": "vn", "verbalized_categorical": "vc", "token_logprobs": "tl", "p_true": "pt",
            "llm_judge": "lj", "adversarial": "adv", "self_consistency": "sc", "p_true_bc": "ptbc",
-           "verbalized_bc": "vbc"}
-SAME_ANSWER = {"p_true", "llm_judge", "adversarial", "p_true_bc", "verbalized_bc"}
+           "verbalized_bc": "vbc", "single_call": "s1", "llm_judge_x": "xj"}
+# llm_judge_x (cross-model judge, DeepSeek-V3.2) feeds only the tier T1-xjudge; it is not in SINGLE / T2 / T3,
+# so every pre-existing tier and reference is unchanged by its presence.
+SAME_ANSWER = {"p_true", "llm_judge", "adversarial", "p_true_bc", "verbalized_bc", "llm_judge_x"}
 OWN_ANSWER = {"verbalized_categorical", "token_logprobs"}
 SINGLE = ["vn", "vc", "tl", "pt", "lj", "adv", "sc", "ptbc", "vbc"]
 EXPENSIVE = ["sc", "adv"]
+# single_call (one call: answer + token logprobs + verbalized confidence): its signals, aligned to the VN answer
+S1_SIGNALS = ("tl", "vn", "vc")
+S1_FEATS = [f"s1_{s}" for s in S1_SIGNALS]
+# nearest-neighbour "history" signals (analysis/knn.py): name -> (score kind, embedding mode)
+KNN_FEATS = {"knn_in": ("knn", "in"), "knn_ia": ("knn", "ia"), "trust_in": ("trust", "in"),
+             "trust_ia": ("trust", "ia"), "knnans_in": ("knnans", "in"), "knnans_ia": ("knnans", "ia"),
+             "hist_prior": ("prior", "in")}  # hist_prior: only where units have groups (SROIE fields)
+KNNX_FEATS = {"knnx_in": ("knn", "in"), "knnx_ia": ("knn", "ia")}  # history = OTHER models' labels, same task
+KNN_TIER = ["knn_in", "knn_ia", "trust_in", "trust_ia"]  # pre-specified kNN features of the +kNN tiers
 LABEL = {"vn": "verbalized_numeric", "vc": "verbalized_categorical", "tl": "token_logprobs", "pt": "p_true",
          "lj": "llm_judge", "adv": "adversarial", "sc": "self_consistency", "ptbc": "p_true_bc",
-         "vbc": "verbalized_bc", "x_cheap": "xmodel (a) cheap checker", "x_best": "xmodel (b) best checker",
-         "x_vote": "xmodel (c) vote share"}
-BINARY = {"vc_agree", "tl_agree", "x_cheap"}  # + every x_<model> except x_vote
+         "vbc": "verbalized_bc", "xj": "llm_judge_x (cross-model judge)", "x_cheap": "xmodel (a) cheap checker", "x_best": "xmodel (b) best checker",
+         "x_vote": "xmodel (c) vote share", "s1_tl": "single_call TL", "s1_vn": "single_call VN",
+         "s1_vc": "single_call VC", "knn_in": "kNN (input)", "knn_ia": "kNN (input+answer)",
+         "trust_in": "trust ratio (input)", "trust_ia": "trust ratio (input+answer)",
+         "knnans_in": "kNN same-answer (input)", "knnans_ia": "kNN same-answer (input+answer)",
+         "knnx_in": "kNN other models' labels (input)", "knnx_ia": "kNN other models' labels (input+answer)",
+         "hist_prior": "history base rate of the unit's field (no similarity)"}
+BINARY = {"vc_agree", "tl_agree", "x_cheap", "s1_agree"}  # + every x_<model> except x_vote
 
 # tier -> (features, methods whose calls it pays for, cross-model checkers: "cheap" / "all")
 TIERS: dict[str, tuple[list[str], list[str], str | None]] = {
@@ -110,8 +151,40 @@ TIERS: dict[str, tuple[list[str], list[str], str | None]] = {
            ["verbalized_numeric", "verbalized_categorical", "token_logprobs", "p_true", "p_true_bc",
             "verbalized_bc", "llm_judge"], "cheap"),
     "T3": (["vn", "vc", "vc_agree", "tl", "tl_agree", "len", "x_cheap", "pt", "ptbc", "vbc", "lj", "sc",
-            "sc_native", "adv", "x_vote"], METHODS, "all"),
+            "sc_native", "adv", "x_vote"], [m for m in METHODS if m not in ("single_call", "llm_judge_x")], "all"),
+    # T0 + the cross-model judge (llm_judge_x: DeepSeek-V3.2 rates the VN answer); placed beside T1-xmodel
+    "T1-xjudge": (["vn", "vc", "vc_agree", "tl", "tl_agree", "len", "xj"],
+                  ["verbalized_numeric", "verbalized_categorical", "token_logprobs", "llm_judge_x"], None),
 }
+_T0 = ["vn", "vc", "vc_agree", "tl", "tl_agree", "len"]
+_T0M = ["verbalized_numeric", "verbalized_categorical", "token_logprobs"]
+TIERS.update({
+    # "history" tiers: + nearest-neighbour signals from the same task's labelled past items (no extra LLM call)
+    "H-kNN": (list(KNN_TIER), ["verbalized_numeric"], None),
+    "T0-1call+kNN": (["vn"] + KNN_TIER, ["verbalized_numeric"], None),
+    "T0+kNN": (_T0 + KNN_TIER, _T0M, None),
+    "T1-xmodel+kNN": (_T0 + ["x_cheap"] + KNN_TIER, _T0M, "cheap"),
+    "T1-ptrue+kNN": (_T0 + ["pt", "ptbc", "vbc"] + KNN_TIER,
+                     _T0M + ["p_true", "p_true_bc", "verbalized_bc"], None),
+    # single_call: answer + token logprobs + verbalized confidence from ONE call
+    "T0-single": (list(S1_FEATS), ["single_call"], None),
+    "T0-single+kNN": (S1_FEATS + KNN_TIER, ["single_call"], None),
+})
+BASE_TIERS = ["T0-1call", "T0", "T1-xmodel", "T1-xjudge", "T1-ptrue", "T2", "T3"]
+
+
+def tier_applies(cell: "Cell", tier: str) -> bool:
+    """single_call tiers need a single_call signal, kNN tiers kNN features;
+    otherwise the tier is left out for the cell (not imputed as constant)."""
+    if tier.startswith("T0-single") and not any(f in cell.feats for f in S1_FEATS):
+        return False
+    if tier == "T1-xjudge" and "xj" not in cell.feats:  # no cross-judge run in this cell: left out, not imputed
+        return False
+    if "kNN" in tier and not any(f in cell.feats for f in KNN_TIER):
+        return False
+    return True
+
+
 SCHEMES = ["within", "loto", "lomo"]
 SCHEME_LABEL = {"within": "(i) within-cell 5-fold CV", "loto": "(ii) leave-one-task-out (same model)",
                 "lomo": "(iii) leave-one-model-out (same task, item-disjoint)"}
@@ -311,6 +384,26 @@ def select_runs(rows: list[dict]) -> dict[tuple[str, str, str], dict]:
     return {k: v[1] for k, v in best.items()}
 
 
+def discover_tasks(rows: list[dict]) -> list[str]:
+    """Append to TASKS every new task variant of the results tables that has
+    full-label-set verbalized_numeric runs (n >= 100) for at least two of the
+    MODELS (e.g. a new extraction or pairwise-judging task). Returns the new ones."""
+    for r in rows:
+        VARIANT_TASK.setdefault(r["variant"], r["task"])
+    vn = Counter()
+    for r in rows:
+        if r["method"] == "verbalized_numeric" and r["model"] in MODELS and not r["label_subsampled"] \
+                and r["n_requested"] >= 100:
+            vn[(r["variant"], r["model"])] += 1
+    per = Counter(v for v, _ in vn)
+    new = sorted(v for v, c in per.items() if c >= 2 and v not in TASKS and v not in EXCLUDE_TASKS)
+    TASKS.extend(new)
+    for v in new:  # an A/B-flipped variant is one family with its seeded variant (held out together in LOTO)
+        if v.endswith("-flip"):
+            FAMILY.setdefault(v, v[: -len("-flip")])
+    return new
+
+
 def load() -> tuple[dict, dict[str, list[dict]]]:
     import harness.store as store
     runs = D._retry(store.load_runs)
@@ -323,13 +416,56 @@ def load() -> tuple[dict, dict[str, list[dict]]]:
                      "label_subsampled": bool(meta.get("label_subsampled")), "unit": m.get("unit") or "item",
                      "n_items": m.get("n_items") or m["n"], "accuracy": m["accuracy"], "auroc": m["auroc"],
                      "auroc_note": m.get("auroc_note"), "prompt_version": meta.get("prompt_version")})
+    discover_tasks(rows)
     sel = select_runs(rows)
     preds = D._retry(store.load_predictions)
     return sel, preds
 
 
+KNOWN_KIND = {"sroie": "fields", "bfcl": "calls", "humanevalplus": "code", "mbppplus": "code",
+              "banking77": "label", "clinc150": "label", "rewardbench": "label", "rewardbench-flip": "label"}
+_KIND_CACHE: dict[str, str] = {}
+
+
+def task_obj_of(task: str):
+    """The task object of a variant (registry name), or None if it cannot be built."""
+    try:
+        return D._task(VARIANT_TASK.get(task, task))
+    except Exception:
+        return None
+
+
 def kind_of(task: str) -> str:
-    return {"sroie": "fields", "bfcl": "calls", "humanevalplus": "code", "mbppplus": "code"}.get(task, "label")
+    """fields (SROIE) / calls (BFCL) / code / label; a NEW task with
+    per-unit grading (a StructuredTask: grade_units) is 'units' (generic
+    per-unit extraction), anything else (e.g. pairwise judging) 'label'."""
+    if task in KNOWN_KIND:
+        return KNOWN_KIND[task]
+    if task not in _KIND_CACHE:
+        obj = task_obj_of(task)
+        _KIND_CACHE[task] = "units" if obj is not None and hasattr(obj, "grade_units") else "label"
+    return _KIND_CACHE[task]
+
+
+def norm_unit_value(v: Any) -> str | None:
+    """Generic comparable form of a unit value (new extraction tasks)."""
+    if v is None:
+        return None
+    if isinstance(v, (list, tuple)):  # a set-valued field (e.g. entity lists): order-free
+        v = sorted({norm_unit_value(x) or "" for x in v})
+    s = v if isinstance(v, str) else json.dumps(v, sort_keys=True, ensure_ascii=False)
+    return " ".join(s.split()).strip().lower()
+
+
+def unit_values(task_obj, answer: str | None, gold: str) -> dict[str, str | None]:
+    """{unit key: normalised value} of an answer (generic 'units' kind)."""
+    if task_obj is None or answer is None:
+        return {}
+    try:
+        return {u["key"]: norm_unit_value(u["value"]) for u in task_obj.grade_units(answer, gold)
+                if u["key"] is not None}
+    except Exception:
+        return {}
 
 
 def rec_cost(model: str, rec: dict) -> tuple[float, float]:
@@ -353,13 +489,15 @@ def _json(s: str | None):
 class View:
     """Comparable view of one record's answer, per task kind."""
 
-    def __init__(self, kind: str, rec: dict, sigs: dict[str, str]):
+    def __init__(self, kind: str, rec: dict, sigs: dict[str, str], task_obj=None):
         self.kind, self.rec = kind, rec
         self.answer = rec.get("answer")
         ex = rec.get("extra") or {}
         self.uc = ex.get("unit_confidence") or {}
         self.conf = rec.get("confidence")
-        if kind == "fields":
+        if kind == "units":
+            self.uvals = unit_values(task_obj, self.answer, rec.get("gold"))
+        elif kind == "fields":
             from tasks.sroie import FIELDS, normalize_field
             a = _json(self.answer)
             self.fields = None if a is None else {f: normalize_field(f, a.get(f)) for f in FIELDS}
@@ -376,7 +514,7 @@ class View:
             self.sig = code_sig(sigs, rec["item_id"], self.answer)
 
     def unit_conf(self, key: str | None) -> float | None:
-        if self.kind in ("fields", "calls"):
+        if self.kind in ("fields", "calls", "units"):
             return None if key is None else self.uc.get(key)
         return self.conf
 
@@ -385,6 +523,8 @@ class View:
         """Does THIS answer agree with a unit of the primary answer?"""
         if kind == "label":
             return self.answer is not None and unit_value is not None and self.answer == unit_value
+        if kind == "units":
+            return unit_value is not None and self.uvals.get(field) == unit_value
         if kind == "fields":
             return self.fields is not None and unit_value is not None and self.fields[field] == unit_value
         if kind == "calls":
@@ -392,7 +532,7 @@ class View:
         return agree_code(other_code, other_sig, self.answer, self.sig)
 
     def own_conf_for(self, kind: str, unit_value: Any, field: str | None, agree: bool | None) -> float | None:
-        if kind == "fields":
+        if kind in ("fields", "units"):
             return self.uc.get(field)
         if kind == "calls":
             if agree:
@@ -402,7 +542,7 @@ class View:
 
 
 def sc_share(kind: str, rec: dict, unit_value: Any, field: str | None, vn_code: str | None,
-             vn_sig: str | None, sigs: dict[str, str]) -> tuple[float, bool]:
+             vn_sig: str | None, sigs: dict[str, str], task_obj=None) -> tuple[float, bool]:
     """Share of the self-consistency samples that agree with a primary-answer
     unit; (value, used_fallback). Code without the primary answer's signature
     falls back to the method's own (native) confidence."""
@@ -411,6 +551,12 @@ def sc_share(kind: str, rec: dict, unit_value: Any, field: str | None, vn_code: 
     samples = ex.get("samples") or []
     if kind == "label":
         return sum(s is not None and s == unit_value for s in samples) / n, False
+    if kind == "units":
+        hit = 0
+        for s in samples:
+            s = s if isinstance(s, str) or s is None else json.dumps(s)
+            hit += unit_value is not None and unit_values(task_obj, s, rec.get("gold")).get(field) == unit_value
+        return hit / n, False
     if kind == "fields":
         votes = (ex.get("votes") or {}).get(field) or {}
         return (votes.get(unit_value, 0) / n if unit_value is not None else 0.0), False
@@ -432,6 +578,74 @@ def sc_share(kind: str, rec: dict, unit_value: Any, field: str | None, vn_code: 
     return sum(bool(a) for a in agree) / n, False
 
 
+S1_ALIASES = {"tl": ("tl", "token_logprobs", "token_logprob", "logprobs", "logprob"),
+              "vn": ("vn", "verbalized_numeric", "verbalized", "numeric", "verbal"),
+              "vc": ("vc", "verbalized_categorical", "categorical")}
+CATEGORICAL = {"high": 0.9, "medium": 0.6, "low": 0.3, "very high": 0.97, "very low": 0.1}
+
+
+def _as_conf(v: Any) -> float | None:
+    if v is None or isinstance(v, bool):
+        return None
+    if isinstance(v, (int, float)):
+        return None if isinstance(v, float) and math.isnan(v) else float(v)
+    if isinstance(v, str):
+        s = v.strip().lower()
+        if s in CATEGORICAL:
+            return CATEGORICAL[s]
+        try:
+            return float(s)
+        except ValueError:
+            return None
+    return None
+
+
+def single_call_signals(rec: dict) -> dict[str, tuple[float | None, dict[str, float]]]:
+    """{signal (tl / vn / vc): (item-level confidence, {unit key: confidence})}
+    from a single_call record. Looked up in `extra` under any of these layouts
+    (alias = e.g. tl / token_logprobs, vn / verbalized_numeric, vc / ...):
+      extra[f"conf_{alias}"] = float, extra[f"unit_conf_{alias}"] = {unit: float}  (methods/single_call.py)
+      extra["confidences" | "signals" | "signal_confidence"][alias] = float or {unit: float}
+      extra["unit_confidences" | "unit_signals"][alias] = {unit: float}
+      extra[f"{alias}_confidence" | f"confidence_{alias}" | alias] = float or {unit: float}
+      extra[f"unit_confidence_{alias}" | f"{alias}_unit_confidence"] = {unit: float}
+    A nested {"confidence": x, "unit_confidence": {...}} value is also understood."""
+    ex = rec.get("extra") or {}
+    out: dict[str, tuple[float | None, dict[str, float]]] = {}
+
+    def absorb(val, item, units):
+        if isinstance(val, dict):
+            if "confidence" in val or "unit_confidence" in val:
+                c = _as_conf(val.get("confidence"))
+                item = item if c is None else c
+                for k, x in (val.get("unit_confidence") or {}).items():
+                    if _as_conf(x) is not None:
+                        units[str(k)] = _as_conf(x)
+            else:
+                for k, x in val.items():
+                    if _as_conf(x) is not None:
+                        units[str(k)] = _as_conf(x)
+        else:
+            c = _as_conf(val)
+            item = item if c is None else c
+        return item
+
+    for sig, aliases in S1_ALIASES.items():
+        item, units = None, {}
+        for a in aliases:
+            for box in ("confidences", "signals", "signal_confidence", "unit_confidences", "unit_signals"):
+                d = ex.get(box)
+                if isinstance(d, dict) and a in d:
+                    item = absorb(d[a], item, units)
+            for k in (f"conf_{a}", f"unit_conf_{a}", f"{a}_confidence", f"confidence_{a}", a,
+                      f"unit_confidence_{a}", f"{a}_unit_confidence"):
+                if k in ex:
+                    item = absorb(ex[k], item, units)
+        if item is not None or units:
+            out[sig] = (item, units)
+    return out
+
+
 # --------------------------------------------------------------------------- cells
 
 class Cell:
@@ -446,6 +660,12 @@ class Cell:
         self.native_auroc: dict[str, float | None] = {}
         self.notes: dict[str, Any] = {}
         self.n_items = 0
+        # nearest-neighbour inputs, per unit (None for unscorable units)
+        self.text: dict[str, list[str | None]] = {"in": [], "ia": []}
+        self.group: list[str] = []
+        self.anskey: list[str | None] = []
+        self.knn_units: dict[str, Any] = {}   # mode -> knn.Units over the scorable units
+        self._kcache: dict[tuple, np.ndarray] = {}
 
     @property
     def y(self) -> np.ndarray:
@@ -462,6 +682,52 @@ class Cell:
         return [None if (not s or math.isnan(x)) else float(x) for x, s in zip(v, self.scorable)]
 
 
+_RB_CACHE: dict[str, dict[str, tuple[str, str, str]]] = {}
+TXT_IN, TXT_RESP, TXT_ANS = 1500, 700, 800  # character budgets (the embedder truncates at 512 tokens anyway)
+
+
+def rb_items(task: str) -> dict[str, tuple[str, str, str]]:
+    """Pairwise-judging item id -> (prompt, response A, response B) in this
+    variant's A/B order, from the local dataset copy (the stored record input
+    is the prompt only), for RewardBench and any RewardBench-style task (e.g.
+    a second pairwise-judging dataset); {} if unavailable."""
+    if task not in _RB_CACHE:
+        _RB_CACHE[task] = {}
+        try:
+            from tasks.rewardbench import RewardBench
+            base = RewardBench() if FAMILY.get(task, task) == "rewardbench" else task_obj_of(task)
+            if isinstance(base, RewardBench):
+                t = type(base)(ab_order="flipped") if task.endswith("-flip") else base
+                _RB_CACHE[task] = {str(it.id): (it.input, it.meta["response_a"], it.meta["response_b"])
+                                   for it in t.all_items()}
+        except Exception:
+            _RB_CACHE[task] = {}
+    return _RB_CACHE[task]
+
+
+def unit_text(task: str, kind: str, rec: dict, field: str | None, shown: str | None,
+              rb: dict[str, tuple[str, str, str]]) -> tuple[str, str]:
+    """(input text, input+answer text) of one unit for the embedder. The input
+    is what the agent saw (RewardBench: prompt + both responses); the answer
+    part is this unit's answer (label / verdict + preferred response / code /
+    SROIE field = value / BFCL call JSON)."""
+    inp = str(rec.get("input") or "")
+    ans = "" if shown is None else str(shown)
+    r = rb.get(str(rec.get("item_id")))
+    if r is not None:
+        p, a, b = r
+        t_in = f"{p[:TXT_IN]}\n\nResponse A: {a[:TXT_RESP]}\n\nResponse B: {b[:TXT_RESP]}"
+        pref = a if ans.strip().upper() == "A" else b if ans.strip().upper() == "B" else ""
+        return t_in, f"{p[:TXT_IN]}\n\nPreferred response ({ans}): {pref[:TXT_ANS]}"
+    if kind in ("fields", "units") and field is not None:
+        return inp[:TXT_IN * 2], f"{field} = {ans[:TXT_ANS]}\n\n{inp[:TXT_IN * 2]}"
+    if kind == "calls":
+        return inp[:TXT_IN], f"{inp[:TXT_IN]}\n\nCall: {ans[:TXT_ANS]}"
+    if kind == "code":
+        return inp[:TXT_IN], f"{inp[:TXT_IN]}\n\n{ans[:TXT_IN]}"
+    return inp[:TXT_IN], f"{inp[:TXT_IN]}\n\nAnswer: {ans[:TXT_ANS]}"
+
+
 def build_cells(sel: dict, preds: dict[str, list[dict]]) -> dict[tuple[str, str], Cell]:
     sig_cache = {t: exec_signatures(read_jsonl_tolerant(p)) for t, p in EXEC_CACHES.items() if p.exists()}
     vn_recs: dict[tuple[str, str], dict[str, dict]] = {}
@@ -473,7 +739,8 @@ def build_cells(sel: dict, preds: dict[str, list[dict]]) -> dict[tuple[str, str]
         kind = kind_of(task)
         sigs = sig_cache.get(task, {})
         cell = Cell(task, model)
-        task_obj = D._task(task) if kind in ("fields", "calls") else None
+        task_obj = D._task(task) if kind in ("fields", "calls") else task_obj_of(task) if kind == "units" else None
+        rb = rb_items(task)
         runs = {m: sel.get((model, task, m)) for m in METHODS}
         recs = {m: {str(x["item_id"]): x for x in preds.get(r["run_id"]) or []} for m, r in runs.items() if r}
         others = [o for o in MODELS.values() if o != model and (o, task) in vn_recs]
@@ -481,46 +748,91 @@ def build_cells(sel: dict, preds: dict[str, list[dict]]) -> dict[tuple[str, str]
         cell.n_items = len(items)
         F: dict[str, list[float]] = {k: [] for k in
                                      ["vn", "len", "vc", "vc_agree", "tl", "tl_agree", "pt", "lj", "adv", "ptbc",
-                                      "vbc", "sc", "sc_native"] + [f"x_{o}" for o in others]}
+                                      "vbc", "xj", "sc", "sc_native", "s1_agree"] + S1_FEATS + [f"x_{o}" for o in others]}
         mismatch = Counter()
         sc_fallback = [0, 0]
         for it in items:
             rec = vn[it]
-            v = View(kind, rec, sigs)
-            # units of the primary answer: (unit name, key, value, length, correct, field)
+            v = View(kind, rec, sigs, task_obj)
+            # units of the primary answer:
+            # (unit name, key, value, length, correct, field, shown answer text, neighbour group, answer key)
             units = []
             if kind in ("label", "code"):
-                units.append(("", "", rec.get("answer"), len(rec.get("answer") or ""), bool(rec["correct"]), None))
+                ans = rec.get("answer")
+                units.append(("", "", ans, len(ans or ""), bool(rec["correct"]), None, ans, "",
+                              ans if kind == "label" else None))
             elif kind == "fields":
                 a = _json(rec.get("answer")) or {}
                 for u in task_obj.grade_units(rec.get("answer"), rec["gold"]):
                     f = u["key"]
                     units.append((u["unit"], f, None if v.fields is None else v.fields[f],
-                                  len(str(a.get(f) or "")), bool(u["correct"]), f))
+                                  len(str(a.get(f) or "")), bool(u["correct"]), f, a.get(f), f, None))
+            elif kind == "units":
+                for u in task_obj.grade_units(rec.get("answer"), rec["gold"]):
+                    k = u["key"]
+                    if k is None:
+                        units.append((u["unit"], None, None, 0, False, None, None, "", None))
+                    else:
+                        units.append((u["unit"], k, v.uvals.get(k), len(str(u["value"] or "")), bool(u["correct"]),
+                                      k, u["value"], str(u.get("group") or k), None))
             else:
                 calls = _json(rec.get("answer")) or []
                 for u in task_obj.grade_units(rec.get("answer"), rec["gold"]):
                     k = u["key"]
                     if k is None:
-                        units.append((u["unit"], None, None, 0, False, None))
+                        units.append((u["unit"], None, None, 0, False, None, None, "", None))
                     else:
-                        units.append((u["unit"], k, v.calls[int(k)], len(json.dumps(calls[int(k)])),
-                                      bool(u["correct"]), None))
-            mviews = {m: View(kind, recs[m][it], sigs) for m in recs if it in recs[m] and m != "verbalized_numeric"}
-            xviews = {o: View(kind, vn_recs[(o, task)][it], sigs) for o in others if it in vn_recs[(o, task)]}
+                        c = calls[int(k)]
+                        units.append((u["unit"], k, v.calls[int(k)], len(json.dumps(c)), bool(u["correct"]), None,
+                                      json.dumps(c, sort_keys=True), "",
+                                      c.get("name") if isinstance(c, dict) else None))
+            mviews = {m: View(kind, recs[m][it], sigs, task_obj) for m in recs
+                      if it in recs[m] and m != "verbalized_numeric"}
+            xviews = {o: View(kind, vn_recs[(o, task)][it], sigs, task_obj) for o in others
+                      if it in vn_recs[(o, task)]}
+            s1 = single_call_signals(recs["single_call"][it]) if "single_call" in mviews else {}
             for m in SAME_ANSWER:
                 if m in mviews and mviews[m].answer != rec.get("answer"):
                     mismatch[m] += 1
-            for uname, key, value, length, corr, field in units:
+            for uname, key, value, length, corr, field, shown, group, akey in units:
                 cell.items.append(it)
                 cell.unit.append(uname)
                 cell.correct.append(corr)
-                miss = kind == "calls" and key is None
+                miss = kind in ("calls", "units") and key is None
                 cell.scorable.append(not miss)
                 if miss:
                     for k in F:
                         F[k].append(math.nan)
+                    cell.text["in"].append(None)
+                    cell.text["ia"].append(None)
+                    cell.group.append("")
+                    cell.anskey.append(None)
                     continue
+                t_in, t_ia = unit_text(task, kind, rec, field, shown, rb)
+                cell.text["in"].append(t_in)
+                cell.text["ia"].append(t_ia)
+                cell.group.append(group)
+                cell.anskey.append(akey)
+                # single_call: own answer; each signal aligned to the VN answer like vc / tl
+                if s1:
+                    mv = mviews["single_call"]
+                    ag = mv.agrees(kind, value, field, rec.get("answer"), getattr(v, "sig", None))
+                    F["s1_agree"].append(math.nan if ag is None else float(ag))
+                    for sg in S1_SIGNALS:
+                        if sg not in s1:
+                            F[f"s1_{sg}"].append(math.nan)
+                            continue
+                        ic, uc = s1[sg]
+                        r2 = dict(recs["single_call"][it])
+                        r2["confidence"] = ic
+                        r2["extra"] = {**(r2.get("extra") or {}), "unit_confidence": uc}
+                        oc = View(kind, r2, sigs, task_obj).own_conf_for(kind, value, field, ag)
+                        F[f"s1_{sg}"].append(aligned(ag, oc) if ag is not None else
+                                             (math.nan if oc is None else float(oc)))
+                else:
+                    F["s1_agree"].append(math.nan)
+                    for sg in S1_SIGNALS:
+                        F[f"s1_{sg}"].append(math.nan)
                 c = v.unit_conf(key)
                 F["vn"].append(math.nan if c is None else float(c))
                 F["len"].append(float(length))
@@ -543,14 +855,14 @@ def build_cells(sel: dict, preds: dict[str, list[dict]]) -> dict[tuple[str, str]
                 if "self_consistency" in mviews:
                     scv = mviews["self_consistency"]
                     s, fb = sc_share(kind, recs["self_consistency"][it], value, field, rec.get("answer"),
-                                     getattr(v, "sig", None), sigs)
+                                     getattr(v, "sig", None), sigs, task_obj)
                     sc_fallback[0] += fb
                     sc_fallback[1] += 1
                     F["sc"].append(s)
                     if kind == "calls":
                         nc = scv.call_conf.get(value, max(scv.call_conf.values()) if scv.call_conf else None)
                     else:
-                        nc = scv.unit_conf(field if kind == "fields" else key)
+                        nc = scv.unit_conf(field if kind in ("fields", "units") else key)
                     F["sc_native"].append(math.nan if nc is None else float(nc))
                 else:
                     F["sc"].append(math.nan)
@@ -573,7 +885,9 @@ def build_cells(sel: dict, preds: dict[str, list[dict]]) -> dict[tuple[str, str]
             if r:
                 cell.native_auroc[m] = D.run_auroc(r)
         cell.notes = {"same_answer_mismatch": dict(mismatch), "others": others,
-                      "sc_code_fallback": sc_fallback if kind == "code" else None}
+                      "sc_code_fallback": sc_fallback if kind == "code" else None,
+                      "s1_signals": sorted({s for it in items if it in recs.get("single_call", {})
+                                            for s in single_call_signals(recs["single_call"][it])})}
         cells[(model, task)] = cell
     # cross-model derived features (need the other cells' costs)
     for (model, task), cell in cells.items():
@@ -592,6 +906,119 @@ def build_cells(sel: dict, preds: dict[str, list[dict]]) -> dict[tuple[str, str]
                 cnt = (~np.isnan(M)).sum(0)
                 cell.feats["x_vote"] = np.where(cnt > 0, np.nansum(M, 0) / np.maximum(cnt, 1), np.nan)
     return cells
+
+
+# --------------------------------------------------------------------------- nearest-neighbour history signals
+
+def _sc_index(cell: Cell) -> np.ndarray:
+    return np.flatnonzero(np.asarray(cell.scorable, bool))
+
+
+def _unit_folds(cell: Cell, seed: int = SEED) -> np.ndarray:
+    """Fold of each scorable unit: the same item folds as stack_within."""
+    items = np.asarray(cell.items)[_sc_index(cell)]
+    f = item_folds(items, K_FOLDS, seed)
+    return np.array([f[i] for i in items])
+
+
+def _full_feat(cell: Cell, vals: np.ndarray) -> np.ndarray:
+    out = np.full(len(cell.correct), np.nan)
+    out[_sc_index(cell)] = vals
+    return out
+
+
+def attach_knn(cells: dict, embedder, seed: int = SEED, verbose: bool = False) -> dict[str, Any]:
+    """Embed every scorable unit (input / input+answer), then add the
+    out-of-fold kNN features of KNN_FEATS (history = the cell's other item
+    folds, same model) and KNNX_FEATS (history = the other models' units on
+    the same task, minus the fold's items) to cell.feats. Returns timing info."""
+    from analysis import knn as K
+    t0 = time.time()
+    for cell in cells.values():
+        sc = _sc_index(cell)
+        for mode in ("in", "ia"):
+            texts = [cell.text[mode][i] for i in sc]
+            E = np.asarray(embedder(texts), float) if texts else np.zeros((0, 1))
+            cell.knn_units[mode] = K.Units(K.normalise(E) if len(E) else E,
+                                           np.asarray(cell.correct, bool)[sc], np.asarray(cell.items, str)[sc],
+                                           np.asarray(cell.group, str)[sc], np.asarray(cell.anskey, object)[sc])
+    t_embed = time.time() - t0
+    t1 = time.time()
+    for (model, task), cell in sorted(cells.items()):
+        if not len(_sc_index(cell)):
+            continue
+        folds = _unit_folds(cell, seed)
+        params = {}
+        for name, (kind, mode) in KNN_FEATS.items():
+            u = cell.knn_units[mode]
+            if kind == "knnans" and all(a is None for a in u.ans):
+                continue
+            if kind == "prior" and len(set(u.groups)) <= 1:
+                continue
+            cell.feats[name] = _full_feat(cell, K.oof(u, folds, kind, None, seed))
+            params[name] = K.select_param(u, kind, seed)
+        for name, (kind, mode) in KNNX_FEATS.items():
+            pool = [c.knn_units[mode] for (m2, t2), c in cells.items() if t2 == task and m2 != model
+                    and len(c.knn_units.get(mode, ())) > 0]
+            if pool:
+                cell.feats[name] = _full_feat(cell, K.oof_external(cell.knn_units[mode], folds,
+                                                                   K.Units.concat(pool), kind, seed))
+        cell.notes["knn_params"] = params
+        if verbose:
+            print(f"  knn {model}/{task}: {params}")
+    return {"embed_s": t_embed, "score_s": time.time() - t1,
+            "n_embedded": getattr(embedder, "n_computed", None), "model_s": getattr(embedder, "seconds", None)}
+
+
+def knn_fold_override(cell: Cell, feats: Sequence[str], test_mask: np.ndarray, seed: int = SEED
+                      ) -> dict[str, np.ndarray]:
+    """Leak-free kNN columns for one outer fold of within-cell stacking:
+    test units scored against the training units (parameter chosen on them);
+    training units scored out-of-fold WITHIN the training units with that
+    parameter. test_mask is over the scorable units. Values over the scorable
+    units (pct-ranked later by design)."""
+    from analysis import knn as K
+    out = {}
+    tr, te = np.flatnonzero(~test_mask), np.flatnonzero(test_mask)
+    key0 = tuple(te.tolist())
+    for f in feats:
+        if f not in KNN_FEATS or f not in cell.feats:
+            continue
+        ck = ("within", f, hash(key0))
+        if ck not in cell._kcache:
+            kind, mode = KNN_FEATS[f]
+            u = cell.knn_units[mode]
+            utr = u.take(tr)
+            p = K.select_param(utr, kind, seed)
+            v = np.full(len(u), np.nan)
+            v[te] = K.predict(u.take(te), utr, kind, p, seed)
+            v[tr] = K.oof(utr, K.inner_folds(utr.items, min(K_FOLDS, len(set(utr.items))), seed), kind, p, seed)
+            cell._kcache[ck] = v
+        out[f] = cell._kcache[ck]
+    return out
+
+
+def knn_subset_override(cell: Cell, feats: Sequence[str], keep: np.ndarray, seed: int = SEED
+                        ) -> dict[str, np.ndarray]:
+    """kNN columns of a TRAINING cell restricted to the units in `keep` (over
+    scorable units): out-of-fold within the kept units only, so no label of a
+    dropped item (e.g. the LOMO test fold's items) is used. NaN elsewhere."""
+    from analysis import knn as K
+    out = {}
+    idx = np.flatnonzero(keep)
+    for f in feats:
+        if f not in KNN_FEATS or f not in cell.feats:
+            continue
+        ck = ("subset", f, hash(tuple(idx.tolist())))
+        if ck not in cell._kcache:
+            kind, mode = KNN_FEATS[f]
+            u = cell.knn_units[mode].take(idx)
+            v = np.full(len(keep), np.nan)
+            if len(idx):
+                v[idx] = K.oof(u, K.inner_folds(u.items, min(K_FOLDS, len(set(u.items))), seed), kind, None, seed)
+            cell._kcache[ck] = v
+        out[f] = cell._kcache[ck]
+    return out
 
 
 # --------------------------------------------------------------------------- costs
@@ -625,7 +1052,8 @@ def tier_cost(cells: dict, cell: Cell, tier: str) -> dict[str, float]:
     feats, methods, checkers = TIERS[tier]
     usd = calls = 0.0
     for m in methods:
-        if m in cell.cost and (m == "verbalized_numeric" or FEAT_OF[m] in cell.feats):
+        has = FEAT_OF[m] in cell.feats or (m == "single_call" and any(f in cell.feats for f in S1_FEATS))
+        if m in cell.cost and (m == "verbalized_numeric" or has):
             usd += cell.cost[m]["usd"]
             calls += cell.cost[m]["calls"]
     if checkers:
@@ -643,12 +1071,19 @@ def xmodel_cost(cells: dict, cell: Cell, which: str) -> dict[str, float]:
 
 # --------------------------------------------------------------------------- stacking
 
-def design(cell: Cell, feats: list[str]) -> np.ndarray:
+def design(cell: Cell, feats: list[str], override: dict[str, np.ndarray] | None = None) -> np.ndarray:
     """Scorable units x tier features: percentile ranks within the cell
-    (binary agreement flags kept as 0/1), missing -> 0.5."""
+    (binary agreement flags kept as 0/1), missing -> 0.5. override: feature
+    -> values over the scorable units (fold-specific kNN columns), ranked
+    over their non-NaN entries."""
     sc = np.asarray(cell.scorable, bool)
     cols = []
     for f in feats:
+        if override and f in override:
+            col = pct_rank(override[f])
+            col[np.isnan(col)] = 0.5
+            cols.append(col)
+            continue
         v = cell.feats.get(f)
         if v is None:
             cols.append(np.full(sc.sum(), 0.5))
@@ -677,13 +1112,15 @@ def stack_within(cell: Cell, feats: list[str], seed: int = SEED) -> list[float |
     items = np.asarray(cell.items)[sc]
     fold = item_folds(items, K_FOLDS, seed)
     fa = np.array([fold[i] for i in items])
+    has_knn = any(f in KNN_FEATS and f in cell.feats for f in feats)
     p = np.zeros(len(y))
     for k in range(K_FOLDS):
         te = fa == k
         if not te.any():
             continue
-        w = fit_logreg(X[~te], y[~te])
-        p[te] = predict_logreg(w, X[te])
+        Xk = design(cell, feats, knn_fold_override(cell, feats, te, seed)) if has_knn else X
+        w = fit_logreg(Xk[~te], y[~te])
+        p[te] = predict_logreg(w, Xk[te])
     return _full(cell, p)
 
 
@@ -706,13 +1143,24 @@ def stack_transfer(train: list[Cell], test: Cell, feats: list[str], seed: int = 
     titems = np.asarray(test.items)[sct]
     fold = item_folds(titems, K_FOLDS, seed)
     fa = np.array([fold[i] for i in titems])
+    has_knn = any(f in KNN_FEATS for f in feats)
     p = np.zeros(len(titems))
     for k in range(K_FOLDS):
         te = fa == k
         if not te.any():
             continue
         keep = np.array([fold.get(i, -1) != k for i in I])
-        w = fit_logreg(X[keep], y[keep])
+        if has_knn:
+            # training cells' kNN columns recomputed from their kept units only (no test-fold item labels)
+            Xk, yk = [], []
+            for c, yc, ic in zip(train, ys, its):
+                kc = np.array([fold.get(i, -1) != k for i in ic])
+                Xc = design(c, feats, knn_subset_override(c, feats, kc, seed))
+                Xk.append(Xc[kc])
+                yk.append(yc[kc])
+            w = fit_logreg(np.vstack(Xk), np.concatenate(yk))
+        else:
+            w = fit_logreg(X[keep], y[keep])
         p[te] = predict_logreg(w, Xt[te])
     return _full(test, p)
 
@@ -722,11 +1170,14 @@ def run_stacking(cells: dict) -> dict[tuple[str, str, str, str], list[float | No
     out = {}
     for (model, task), cell in cells.items():
         for tier, (feats, _, _) in TIERS.items():
+            if not tier_applies(cell, tier):
+                continue
             out[("within", tier, model, task)] = stack_within(cell, feats)
             fam = FAMILY.get(task, task)
-            tr = [c for (m2, t2), c in cells.items() if m2 == model and FAMILY.get(t2, t2) != fam]
+            tr = [c for (m2, t2), c in cells.items() if m2 == model and FAMILY.get(t2, t2) != fam
+                  and tier_applies(c, tier)]
             out[("loto", tier, model, task)] = stack_transfer(tr, cell, feats)
-            tr = [c for (m2, t2), c in cells.items() if t2 == task and m2 != model]
+            tr = [c for (m2, t2), c in cells.items() if t2 == task and m2 != model and tier_applies(c, tier)]
             out[("lomo", tier, model, task)] = stack_transfer(tr, cell, feats, item_disjoint=True)
     return out
 
@@ -866,6 +1317,26 @@ def section_setup(cells: dict, sel: dict) -> str:
     bc = sorted({(mo, t, m) for (mo, t, m) in sel if m in ("p_true_bc", "verbalized_bc")})
     out.append("p_true_bc / verbalized_bc cells present at this run: "
                + (", ".join(f"{m}:{mo}/{t}" for mo, t, m in bc) if bc else "none") + ".\n")
+    s1 = [(mo, t, c) for (mo, t), c in _cells_sorted(cells) if any(f in c.feats for f in S1_FEATS)]
+    if s1:
+        parts = []
+        for mo, t, c in s1:
+            ag = c.feats.get("s1_agree")
+            share = pc(float(np.nanmean(ag))) if ag is not None and not np.isnan(ag).all() else "n/a"
+            parts.append(f"{mo}/{t} (signals {', '.join(c.notes.get('s1_signals') or [])}; answer = VN answer on "
+                         f"{share} of units)")
+        out.append("**single_call** (one call: answer + token logprobs + verbalized confidence) cells: "
+                   + "; ".join(parts) + ". Its TL / VN / VC confidences enter as s1_tl / s1_vn / s1_vc, aligned to "
+                   "the VN answer like vc / tl (conf if its answer agrees, −conf otherwise). Tier `T0-single` = "
+                   "those signals at single_call's own cost (1 call); where its answer equals the VN answer the "
+                   "alignment is a no-op, so this is the genuine 1-call tier up to the disagreement share above.\n")
+    else:
+        out.append("**single_call**: no runs in the results tables at this run; the `T0-single` tiers are left "
+                   "out (they are added automatically on re-run once single_call runs exist).\n")
+    new = [t for t in TASKS if t not in D.TASKS and any(k[1] == t for k in cells)]
+    out.append("Tasks: " + ", ".join(t for t in TASKS if any(k[1] == t for k in cells))
+               + (f" (picked up automatically from the results tables: {', '.join(f'{t} [{kind_of(t)}]' for t in new)})"
+                  if new else "") + ".\n")
     return "\n".join(out)
 
 
@@ -936,7 +1407,7 @@ def section_agreement(cells: dict, b: int, flat: list[dict]) -> str:
     return "\n".join(out) + "\n"
 
 
-def section_stacking(cells: dict, stacked: dict, b: int, flat: list[dict]) -> str:
+def section_stacking(cells: dict, stacked: dict, b: int, flat: list[dict], extra: list[dict] | None = None) -> str:
     out = ["## 2. Stacking (logistic regression on per-unit signals)\n",
            "Tiers (features):\n"]
     for t, (fs, ms, ch) in TIERS.items():
@@ -953,7 +1424,9 @@ def section_stacking(cells: dict, stacked: dict, b: int, flat: list[dict]) -> st
     for scheme in SCHEMES:
         for tier in TIERS:
             for (model, task), cell in _cells_sorted(cells):
-                conf = stacked[(scheme, tier, model, task)]
+                conf = stacked.get((scheme, tier, model, task))
+                if conf is None:
+                    continue
                 be, bs = refs[(model, task)]
                 tc = tier_cost(cells, cell, tier)
                 r = {"scheme": scheme, "tier": tier, "task": task, "model": model, "n_errors": cell.n_errors,
@@ -993,6 +1466,8 @@ def section_stacking(cells: dict, stacked: dict, b: int, flat: list[dict]) -> st
     for scheme in SCHEMES:
         for tier in TIERS:
             g = [r for r in rows if r["scheme"] == scheme and r["tier"] == tier]
+            if not g:
+                continue
 
             def wtl(ref):
                 w = t_ = l_ = 0
@@ -1016,7 +1491,8 @@ def section_stacking(cells: dict, stacked: dict, b: int, flat: list[dict]) -> st
                 v = [r for r in g if r.get(f"d_{ref}") is not None]
                 return f"{sum(r[f'd_{ref}'] >= 0 for r in v)}/{len(v)}"
             we, ws, wsc = wtl("expensive"), wtl("single"), wtl("sc")
-            out.append(f"| {scheme} | {tier} | ${mean('cost_usd_per_1k'):.3f} | {mean('calls_per_item'):.2f} | "
+            ncell = f" (n={len(g)})" if len(g) != len(cells) else ""
+            out.append(f"| {scheme} | {tier}{ncell} | ${mean('cost_usd_per_1k'):.3f} | {mean('calls_per_item'):.2f} | "
                        f"{f3(mean('auroc'))} | {pc(mean('cov95'))} | {sgn(mean('d_expensive'))}, {ge('expensive')}, "
                        f"{we[0]}/{we[1]}/{we[2]}, {sgn(mean('d_expensive_cov95'))} | {sgn(mean('d_single'))}, "
                        f"{ge('single')}, {ws[0]}/{ws[1]}/{ws[2]} | {sgn(mean('d_sc'))}, {wsc[0]}/{wsc[1]}/{wsc[2]} |")
@@ -1028,11 +1504,94 @@ def section_stacking(cells: dict, stacked: dict, b: int, flat: list[dict]) -> st
     out.append(f"\nReference means over the same cells: best expensive AUROC {rm('ref_expensive_auroc')}, cov@95 "
                f"{rm('ref_expensive_cov95', pc)}, at ${rm('ref_expensive_cost_usd_per_1k')}/1k items; best single "
                f"AUROC {rm('ref_single_auroc')}, cov@95 {rm('ref_single_cov95', pc)}; sc AUROC {rm('ref_sc_auroc')}.\n")
+    present = [t for t in TIERS if any(r["tier"] == t for r in rows)]
+    pairs = [(t, f"{t}+kNN") for t in ("T0-1call", "T0", "T1-xmodel", "T1-ptrue", "T0-single")
+             if t in present and f"{t}+kNN" in present]
+    if pairs:
+        out.append("### Does adding the kNN history signals help? (tier+kNN − tier, same cells)\n")
+        out.append("Paired cluster bootstrap / DeLong per cell, Holm across cells per (scheme, pair); "
+                   "per-task columns = mean ΔAUROC over models.\n")
+        out.append("| scheme | pair | n | mean ΔAUROC | mean Δcov@95 | ≥ | win/tie/loss | " + " | ".join(TASKS) + " |")
+        out.append("|---|---|---|---|---|---|---|" + "---|" * len(TASKS))
+        for scheme in SCHEMES:
+            for base, plus in pairs:
+                ds = []
+                for (model, task), cell in _cells_sorted(cells):
+                    a, b0 = stacked.get((scheme, plus, model, task)), stacked.get((scheme, base, model, task))
+                    if a is None or b0 is None:
+                        continue
+                    ci_i += 1
+                    d = paired_diff(cell, a, b0, b, SEED + ci_i)
+                    if d["d_auroc"] is not None:
+                        ds.append({"task": task, "model": model, **d})
+                if not ds:
+                    continue
+                for d, p in zip([d for d in ds if d["p"] is not None],
+                                U.holm([d["p"] for d in ds if d["p"] is not None])):
+                    d["p_holm"] = p
+                w = sum(1 for d in ds if (d.get("p_holm") or 1) < 0.05 and d["d_auroc"] > 0)
+                l_ = sum(1 for d in ds if (d.get("p_holm") or 1) < 0.05 and d["d_auroc"] < 0)
+                pt = []
+                for task in TASKS:
+                    v = [d["d_auroc"] for d in ds if d["task"] == task]
+                    pt.append(sgn(float(np.mean(v))) if v else "—")
+                out.append(f"| {scheme} | {plus} − {base} | {len(ds)} | {sgn(float(np.mean([d['d_auroc'] for d in ds])))}"
+                           f" | {sgn(float(np.mean([d['d_cov95'] for d in ds])))} | "
+                           f"{sum(d['d_auroc'] >= 0 for d in ds)}/{len(ds)} | {w}/{len(ds) - w - l_}/{l_} | "
+                           + " | ".join(pt) + " |")
+                for d in ds:
+                    (extra if extra is not None else []).append({"section": "knn_increment", "scheme": scheme, "pair": f"{plus} - {base}",
+                                 "task": d["task"], "model": d["model"], "d_auroc": d["d_auroc"], "lo": d["lo"],
+                                 "hi": d["hi"], "d_cov95": d["d_cov95"], "p_holm": d.get("p_holm")})
+        out.append("")
+    xpairs = [(a_, b_) for a_, b_ in (("T1-xjudge", "T0"), ("T1-xjudge", "T1-xmodel"), ("T1-xmodel", "T0"))
+              if a_ in present and b_ in present]
+    if xpairs:
+        out.append("### Does the cross-model judge help? (T1-xjudge = T0 + llm_judge_x; tier − tier, same cells)\n")
+        out.append("Only cells with a llm_judge_x run. Paired cluster bootstrap / DeLong per cell, Holm across cells per "
+                   "(scheme, pair); win / tie / loss = Holm-adjusted p < 0.05 in favour / not significant / against. "
+                   "T1-xmodel − T0 is shown on the same cells for scale.\n")
+        out.append("| scheme | pair | n | mean ΔAUROC | mean Δcov@95 | ≥ | win/tie/loss | " + " | ".join(TASKS) + " |")
+        out.append("|---|---|---|---|---|---|---|" + "---|" * len(TASKS))
+        have_xj = {k for k, c in cells.items() if "xj" in c.feats}
+        for scheme in SCHEMES:
+            for plus, base in xpairs:
+                ds = []
+                for (model, task), cell in _cells_sorted(cells):
+                    if (model, task) not in have_xj:
+                        continue
+                    a, b0 = stacked.get((scheme, plus, model, task)), stacked.get((scheme, base, model, task))
+                    if a is None or b0 is None:
+                        continue
+                    ci_i += 1
+                    d = paired_diff(cell, a, b0, b, SEED + ci_i)
+                    if d["d_auroc"] is not None:
+                        ds.append({"task": task, "model": model, **d})
+                if not ds:
+                    continue
+                for d, p in zip([d for d in ds if d["p"] is not None], U.holm([d["p"] for d in ds if d["p"] is not None])):
+                    d["p_holm"] = p
+                w = sum(1 for d in ds if (d.get("p_holm") or 1) < 0.05 and d["d_auroc"] > 0)
+                l_ = sum(1 for d in ds if (d.get("p_holm") or 1) < 0.05 and d["d_auroc"] < 0)
+                pt = []
+                for task in TASKS:
+                    v = [d["d_auroc"] for d in ds if d["task"] == task]
+                    pt.append(sgn(float(np.mean(v))) if v else "—")
+                out.append(f"| {scheme} | {plus} − {base} | {len(ds)} | {sgn(float(np.mean([d['d_auroc'] for d in ds])))}"
+                           f" | {sgn(float(np.mean([d['d_cov95'] for d in ds])))} | "
+                           f"{sum(d['d_auroc'] >= 0 for d in ds)}/{len(ds)} | {w}/{len(ds) - w - l_}/{l_} | "
+                           + " | ".join(pt) + " |")
+                for d in ds:
+                    (extra if extra is not None else []).append({"section": "xjudge_increment", "scheme": scheme,
+                                 "pair": f"{plus} - {base}", "task": d["task"], "model": d["model"],
+                                 "d_auroc": d["d_auroc"], "lo": d["lo"], "hi": d["hi"], "d_cov95": d["d_cov95"],
+                                 "p_holm": d.get("p_holm")})
+        out.append("")
     out.append("### Per task (mean over models): ΔAUROC stacked − best expensive\n")
     out.append("| scheme | tier | " + " | ".join(TASKS) + " |")
     out.append("|---|---|" + "---|" * len(TASKS))
     for scheme in SCHEMES:
-        for tier in TIERS:
+        for tier in present:
             cellsv = []
             for task in TASKS:
                 v = [r["d_expensive"] for r in rows if r["scheme"] == scheme and r["tier"] == tier
@@ -1047,7 +1606,7 @@ def section_stacking(cells: dict, stacked: dict, b: int, flat: list[dict]) -> st
     out.append("| scheme | tier | " + " | ".join(models) + " | mean without Llama-3.1-8B |")
     out.append("|---|---|" + "---|" * (len(models) + 1))
     for scheme in SCHEMES:
-        for tier in TIERS:
+        for tier in present:
             cellsv = []
             for mo in models + [None]:
                 g = [r for r in rows if r["scheme"] == scheme and r["tier"] == tier and r.get("d_expensive") is not None
@@ -1059,22 +1618,336 @@ def section_stacking(cells: dict, stacked: dict, b: int, flat: list[dict]) -> st
         out.append(f"\n### Per cell, {SCHEME_LABEL[scheme]}\n")
         out.append("AUROC / cov@95 per tier; then the in-sample best expensive single method and the "
                    "stacked − best-expensive AUROC difference [95% CI] (Holm-adjusted DeLong p).\n")
-        out.append("| task | model | err | " + " | ".join(TIERS) + " | best expensive | T1-xmodel − exp. | "
-                   "T1-ptrue − exp. | T3 − exp. |")
-        out.append("|---|---|---|" + "---|" * len(TIERS) + "---|---|---|---|")
+        dcols = [t for t in ("T1-xmodel", "T1-ptrue", "T3", "T0-1call+kNN", "T0+kNN") if t in present]
+        out.append("| task | model | err | " + " | ".join(present) + " | best expensive | "
+                   + " | ".join(f"{t} − exp." for t in dcols) + " |")
+        out.append("|---|---|---|" + "---|" * len(present) + "---|" + "---|" * len(dcols))
         for (model, task), cell in _cells_sorted(cells):
             rs = {r["tier"]: r for r in rows if r["scheme"] == scheme and r["model"] == model and r["task"] == task}
 
             def dd(r):
                 return (sgn(r.get("d_expensive"), r.get("d_expensive_lo"), r.get("d_expensive_hi"))
                         + (f" (p={r['p_expensive_holm']:.3f})" if r.get("p_expensive_holm") is not None else ""))
-            r1 = rs["T1-xmodel"]
+            r1 = rs.get("T1-xmodel") or next(iter(rs.values()), {})
             out.append(f"| {task}{cell_flag(cell)} | {model} | {cell.n_errors} | "
-                       + " | ".join(f"{f3(rs[t]['auroc'])} / {pc(rs[t]['cov95'])}" for t in TIERS)
+                       + " | ".join(f"{f3(rs[t]['auroc'])} / {pc(rs[t]['cov95'])}" if t in rs else "—"
+                                    for t in present)
                        + f" | {r1.get('ref_expensive', 'n/a')} {f3(r1.get('ref_expensive_auroc'))} / "
-                         f"{pc(r1.get('ref_expensive_cov95'))} | {dd(r1)} | {dd(rs['T1-ptrue'])} | {dd(rs['T3'])} |")
+                         f"{pc(r1.get('ref_expensive_cov95'))} | "
+                       + " | ".join(dd(rs[t]) if t in rs else "—" for t in dcols) + " |")
     flat += rows
     return "\n".join(out) + "\n"
+
+
+def single_native_units(cell: Cell, rr: dict[str, dict]) -> tuple[list[str], list[bool], dict[str, list]]:
+    """single_call scored on its OWN answer: (items, correct, {tl/vn/vc: conf})
+    per unit of its answer (missed BFCL / extraction units dropped)."""
+    kind = kind_of(cell.task)
+    tobj = task_obj_of(cell.task) if kind != "label" and kind != "code" else None
+    items, corr, conf = [], [], {s: [] for s in S1_SIGNALS}
+    for it in sorted(rr):
+        rec = rr[it]
+        sig = single_call_signals(rec)
+        if kind in ("label", "code"):
+            units = [(None, bool(rec.get("correct")))]
+        else:
+            try:
+                units = [(u["key"], bool(u["correct"])) for u in tobj.grade_units(rec.get("answer"), rec["gold"])
+                         if u["key"] is not None]
+            except Exception:
+                units = []
+        for key, ok in units:
+            items.append(it)
+            corr.append(ok)
+            for s in S1_SIGNALS:
+                ic, uc = sig.get(s, (None, {}))
+                conf[s].append(ic if key is None else uc.get(str(key)))
+    return items, corr, conf
+
+
+def section_single_native(cells: dict, sel: dict, preds: dict, flat: list[dict]) -> str:
+    """T0-single on single_call's own answer (the clean 1-call question)."""
+    rows = []
+    for (model, task), cell in _cells_sorted(cells):
+        r = sel.get((model, task, "single_call"))
+        if not r:
+            continue
+        rr = {str(x["item_id"]): x for x in preds.get(r["run_id"]) or []}
+        items, corr, conf = single_native_units(cell, rr)
+        if not items or all(corr) or not any(corr):
+            continue
+        y = np.asarray(corr, float)
+        cols = []
+        for s in S1_SIGNALS:
+            v = np.array([np.nan if c is None else float(c) for c in conf[s]])
+            if np.isnan(v).all():
+                continue
+            col = pct_rank(v)
+            col[np.isnan(col)] = 0.5
+            cols.append(col)
+        X = np.column_stack(cols)
+        fold = item_folds(items, K_FOLDS, SEED)
+        fa = np.array([fold[i] for i in items])
+        p = np.zeros(len(y))
+        for k in range(K_FOLDS):
+            te = fa == k
+            if te.any():
+                p[te] = predict_logreg(fit_logreg(X[~te], y[~te]), X[te])
+        row = {"section": "single_native", "task": task, "model": model, "n_units": len(y),
+               "n_errors": int((1 - y).sum()), "acc": float(y.mean()),
+               "auroc_T0-single_native": U.point_metrics(list(p), corr)["auroc"]}
+        for s in S1_SIGNALS:
+            row[f"auroc_{s}"] = U.point_metrics(conf[s], corr)["auroc"]
+        rows.append(row)
+    flat += rows
+    if not rows:
+        return ""
+    out = ["## 6. single_call on its own answer (the clean 1-call test)\n",
+           "Tier `T0-single` in section 2 is scored against the VN answer's correctness (aligned signals), so where "
+           "single_call's answer differs from the VN answer it borrows the VN call. Here single_call is scored on "
+           "its OWN answer (units of its own answer; within-cell 5-fold CV logistic stack of its TL / VN / VC, as "
+           "T0-single). Compare with T0 (3 calls, VN answer) in section 2.\n",
+           "| task | model | units / err | acc | TL | VN | VC | T0-single (native, CV) |",
+           "|---|---|---|---|---|---|---|---|"]
+    for r in rows:
+        out.append(f"| {r['task']} | {r['model']} | {r['n_units']} / {r['n_errors']} | {pc(r['acc'])} | "
+                   f"{f3(r['auroc_tl'])} | {f3(r['auroc_vn'])} | {f3(r['auroc_vc'])} | "
+                   f"{f3(r['auroc_T0-single_native'])} |")
+
+    def m(k, g):
+        v = [r[k] for r in g if r.get(k) is not None]
+        return f3(float(np.mean(v))) if v else "n/a"
+    out.append(f"| **mean** | {len(rows)} cells | | | {m('auroc_tl', rows)} | {m('auroc_vn', rows)} | "
+               f"{m('auroc_vc', rows)} | {m('auroc_T0-single_native', rows)} |")
+    return "\n".join(out) + "\n"
+
+
+KNN_SHOW = ["knn_in", "knn_ia", "trust_in", "trust_ia", "knnans_in", "knnx_in", "knnx_ia", "hist_prior"]
+LC_SIZES = (25, 50, 100, 150, 200, 300)
+LC_REPS = 20
+LC_TEST_ITEMS = 50
+LC_SIGNALS = ["knn_in", "knn_ia", "trust_in", "trust_ia"]
+LC_STYLE = {"knn_in": ("#1f7a5c", "-"), "knn_ia": ("#5bb592", "--"), "trust_in": ("#7c3aed", "-"),
+            "trust_ia": ("#b794f4", "--")}
+
+
+def section_knn(cells: dict, b: int, flat: list[dict], info: dict | None = None) -> str:
+    """Standalone nearest-neighbour ("history") confidence per cell."""
+    out = ["## 4. Nearest-neighbour history confidence (kNN / trust score)\n",
+           "A team that logs past items with known correctness can score a new item by how often the model was "
+           "right on the most similar past items (Jiang et al. 2018's trust score, adapted: \"classes\" = the "
+           "model's answer was right / wrong). Embeddings are local (`analysis/knn.py`: "
+           f"{(info or {}).get('model', 'a small CPU sentence-embedding model')}, cosine similarity); no LLM call "
+           "beyond the VN answer. **History = the cell's other item folds** (same task, same model, 5-fold CV "
+           "grouped by item, the same folds as stacking; ~160 labelled items, MBPP+ ~300); SROIE neighbours only "
+           "among units of the same field; a unit never sees its own item. Signals: **knn** = share of the k nearest "
+           "history units that were correct (optionally distance-weighted, shrunk to the base rate by one "
+           "pseudo-unit); **trust** = log(mean distance to the m nearest wrong / m nearest right units); "
+           "**knnans** = knn among history units with the same answer (label / verdict / called function); "
+           "**knnx** = history = the OTHER models' labelled units on the same task (minus the fold's items), "
+           "k chosen on that pool, i.e. zero labels of the target model. k ∈ {3, 5, 10, 20, 40} × "
+           "{uniform, weighted} / m ∈ {1, 3, 5, 10} chosen by inner CV on the history. _in = embed the item input "
+           "(RewardBench: prompt + both responses; SROIE: the receipt; BFCL: the request); _ia = input + this "
+           "unit's answer (label, preferred response, code, field = value, call JSON). AUROC [95% paired "
+           f"cluster-bootstrap CI, {b} resamples]; Δ = kNN − reference [CI] with Holm-adjusted DeLong p across "
+           "cells. Best single = best LLM confidence method in the cell, chosen in-sample.\n"]
+    if info:
+        out.append(f"Runtime: embedding {info.get('embed_s', 0):.0f}s ({info.get('n_embedded') or 0} new texts "
+                   f"embedded, model time {info.get('model_s') or 0:.0f}s; cached texts are free), kNN scoring "
+                   f"{info.get('score_s', 0):.0f}s, on CPU.\n")
+    have = [n for n in KNN_SHOW if any(n in c.feats for c in cells.values())]
+    out.append("| task | model | units / err | acc | " + " | ".join(have) + " | tl | sc | best single | "
+               "knn_in − tl | knn_ia − tl | knn_in − sc | knn_ia − best single | k (in / ia) |")
+    out.append("|---|---|---|---|" + "---|" * len(have) + "---|---|---|---|---|---|---|---|")
+    rows = []
+    for i, ((model, task), cell) in enumerate(_cells_sorted(cells)):
+        if "knn_in" not in cell.feats:
+            continue
+        bsingle = best_of(cell, SINGLE)
+        meths = {n: (cell.items, cell.conf(n), cell.correct) for n in have + ["tl", "sc", "vn"] if n in cell.feats}
+        if bsingle and bsingle not in meths:
+            meths[bsingle] = (cell.items, cell.conf(bsingle), cell.correct)
+        br = U.bootstrap_row(meths, b, SEED + 500 + i)
+        cc = br["cells"]
+
+        def a(n, cc=cc):
+            c = cc.get(n)
+            return ci_s(c["auroc"]["point"], c["auroc"]["lo"], c["auroc"]["hi"]) if c else "—"
+        r = {"section": "knn", "task": task, "model": model, "n_errors": cell.n_errors,
+             "n_units": int(np.sum(cell.scorable)), "best_single": bsingle}
+        for n in meths:
+            r[f"auroc_{n}"] = cc[n]["auroc"]["point"]
+            r[f"lo_{n}"], r[f"hi_{n}"] = cc[n]["auroc"]["lo"], cc[n]["auroc"]["hi"]
+            r[f"cov95_{n}"] = cc[n]["cov95"]["point"]
+        r["auroc_best_single"] = cc[bsingle]["auroc"]["point"] if bsingle else None
+        diffs = []
+        for j, (kn, ref) in enumerate((("knn_in", "tl"), ("knn_ia", "tl"), ("knn_in", "sc"), ("knn_ia", bsingle))):
+            if kn not in cell.feats or ref is None or ref not in cell.feats:
+                diffs.append("—")
+                continue
+            d = paired_diff(cell, cell.conf(kn), cell.conf(ref), b, SEED + 900 + 7 * i + j)
+            tag = f"{kn}__{'best' if j == 3 else ref}"
+            r[f"d_{tag}"], r[f"d_{tag}_lo"], r[f"d_{tag}_hi"], r[f"p_{tag}"] = d["d_auroc"], d["lo"], d["hi"], d["p"]
+            diffs.append(tag)
+        rows.append((cell, r, diffs, a, bsingle))
+    tags = sorted({t for _, _, ds, _, _ in rows for t in ds if t != "—"})
+    for t in tags:
+        grp = [r for _, r, _, _, _ in rows if r.get(f"p_{t}") is not None]
+        for r, p in zip(grp, U.holm([r[f"p_{t}"] for r in grp])):
+            r[f"p_{t}_holm"] = p
+    for cell, r, diffs, a, bsingle in rows:
+        def dcell(t):
+            if t == "—":
+                return "—"
+            p = r.get(f"p_{t}_holm")
+            return sgn(r[f"d_{t}"], r[f"d_{t}_lo"], r[f"d_{t}_hi"]) + (f" (p={p:.3f})" if p is not None else "")
+        kp = cell.notes.get("knn_params", {})
+        ks = " / ".join(f"{kp[n][0]}{'w' if kp[n][1] else ''}" if n in kp else "—" for n in ("knn_in", "knn_ia"))
+        out.append(f"| {cell.task}{cell_flag(cell)} | {cell.model} | {r['n_units']} / {cell.n_errors} | "
+                   f"{pc(float(np.mean(cell.correct)))} | " + " | ".join(a(n) for n in have)
+                   + f" | {a('tl')} | {a('sc')} | {a(bsingle) if bsingle else '—'} ({bsingle}) | "
+                   + " | ".join(dcell(t) for t in diffs) + f" | {ks} |")
+        flat.append(r)
+    # summary
+    out.append("\n### Summary over cells\n")
+    out.append("Mean AUROC over the cells that have the signal; win / tie / loss = Holm-adjusted DeLong p < 0.05 "
+               "for / n.s. / against kNN; '≥' = kNN point estimate at least the reference's.\n")
+    out.append("| signal | n cells | mean AUROC | mean cov@95 |")
+    out.append("|---|---|---|---|")
+    for n in have + ["vn", "tl", "sc", "best_single"]:
+        v = [r[f"auroc_{n}"] for _, r, _, _, _ in rows if r.get(f"auroc_{n}") is not None]
+        cv = [r[f"cov95_{n}"] for _, r, _, _, _ in rows if r.get(f"cov95_{n}") is not None]
+        lab = LABEL.get(n, "best single LLM method (in-sample)")
+        out.append(f"| {n} ({lab}) | {len(v)} | {f3(float(np.mean(v))) if v else 'n/a'} | "
+                   f"{pc(float(np.mean(cv))) if cv else 'n/a'} |")
+    out.append("\n| comparison | n | mean ΔAUROC | ≥ | win / tie / loss |")
+    out.append("|---|---|---|---|---|")
+    for t in tags:
+        g = [r for _, r, _, _, _ in rows if r.get(f"d_{t}") is not None]
+        w = sum(1 for r in g if (r.get(f"p_{t}_holm") or 1) < 0.05 and r[f"d_{t}"] > 0)
+        l_ = sum(1 for r in g if (r.get(f"p_{t}_holm") or 1) < 0.05 and r[f"d_{t}"] < 0)
+        kn, ref = t.split("__")
+        out.append(f"| {kn} − {'best single' if ref == 'best' else ref} | {len(g)} | "
+                   f"{sgn(float(np.mean([r[f'd_{t}'] for r in g])))} | {sum(r[f'd_{t}'] >= 0 for r in g)}/{len(g)} | "
+                   f"{w} / {len(g) - w - l_} / {l_} |")
+    out.append("\n### Per task (mean AUROC over models)\n")
+    cols = have + ["vn", "tl", "sc", "best_single"]
+    out.append("| task | " + " | ".join(cols) + " |")
+    out.append("|---|" + "---|" * len(cols))
+    for task in TASKS:
+        g = [r for _, r, _, _, _ in rows if r["task"] == task]
+        if not g:
+            continue
+        vals = []
+        for n in cols:
+            v = [r[f"auroc_{n}"] for r in g if r.get(f"auroc_{n}") is not None]
+            vals.append(f3(float(np.mean(v))) if v else "—")
+        out.append(f"| {task} | " + " | ".join(vals) + " |")
+    ks = Counter(f"{c.notes['knn_params'][n][0]}{'w' if c.notes['knn_params'][n][1] else ''}"
+                 for c in cells.values() for n in ("knn_in", "knn_ia") if n in c.notes.get("knn_params", {}))
+    out.append("\nk chosen by inner CV on the full cell (w = distance-weighted), over cells × {in, ia}: "
+               + ", ".join(f"{k}: {v}" for k, v in sorted(ks.items(), key=lambda kv: -kv[1])) + ".\n")
+    return "\n".join(out) + "\n"
+
+
+def learning_curves(cells: dict, sizes: Sequence[int] = LC_SIZES, reps: int = LC_REPS,
+                    test_items: int = LC_TEST_ITEMS) -> list[dict]:
+    from analysis import knn as K
+    rows = []
+    for (model, task), cell in _cells_sorted(cells):
+        if not cell.knn_units:
+            continue
+        sc = _sc_index(cell)
+        refs = {n: cell.feats[n][sc] for n in ("tl", "vn", "sc") if n in cell.feats}
+        for name in LC_SIGNALS:
+            kind, mode = KNN_FEATS[name]
+            for r in K.learning_curve(cell.knn_units[mode], sizes, reps, test_items, kind, SEED, refs):
+                rows.append({"section": "learning_curve", "task": task, "model": model, "mode": name, **r})
+    return rows
+
+
+def section_learning(cells: dict, flat: list[dict]) -> str:
+    lc = learning_curves(cells)
+    flat += lc
+    out = ["## 5. How much labelled history does kNN need? (learning curve)\n",
+           f"Per cell and repetition ({LC_REPS} reps): a random set of {LC_TEST_ITEMS} test items (HumanEval+: 40), "
+           "history = h other random items of the same task and model (nested in h), k chosen by inner CV on the "
+           "history only (k / m by inner CV). Mean AUROC over reps on the test units; the token_logprobs / VN / sc "
+           "columns are the same test units scored by those methods (no history needed). Mean over models per "
+           "task; 'all' = mean over all cells, only for h that at least 75% of the cells reach (HumanEval+ stops "
+           "at h = 100, only MBPP+ reaches 200 / 300). Figure: `figures/knn_learning_curve.png`.\n"]
+    hs = sorted({r["h"] for r in lc})
+    ncells = len({(r["task"], r["model"]) for r in lc})
+    h_all = {h for h in hs if len({(r["task"], r["model"]) for r in lc if r["h"] == h}) >= 0.75 * ncells}
+    out.append("| task | signal | " + " | ".join(f"h={h}" for h in hs) + " | tl (same tests) | vn | sc |")
+    out.append("|---|---|" + "---|" * len(hs) + "---|---|---|")
+    agg: dict[tuple[str, str], dict] = {}
+    for task in TASKS + ["all"]:
+        for mode in LC_SIGNALS:
+            g = [r for r in lc if r["mode"] == mode and (task == "all" or r["task"] == task)]
+            if not g:
+                continue
+            vals, d = [], {}
+            for h in hs:
+                v = [r["auroc"] for r in g if r["h"] == h and not math.isnan(r["auroc"])
+                     and (task != "all" or h in h_all)]
+                d[h] = float(np.mean(v)) if v else math.nan
+                vals.append(f3(d[h]) if v else "—")
+
+            def ref(k):
+                v = [r.get(f"ref_{k}") for r in g if r.get(f"ref_{k}") is not None and not math.isnan(r[f"ref_{k}"])]
+                return float(np.mean(v)) if v else math.nan
+            agg[(task, mode)] = {"curve": d, "tl": ref("tl"), "vn": ref("vn"), "sc": ref("sc")}
+            out.append(f"| {task} | {mode} | " + " | ".join(vals) + f" | {f3(ref('tl'))} | {f3(ref('vn'))} | "
+                                                                     f"{f3(ref('sc'))} |")
+    plot_learning(agg, hs)
+    return "\n".join(out) + "\n"
+
+
+def plot_learning(agg: dict, hs: list[int]) -> None:
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from analysis.compare import INK, INK_2, _style
+    FIG_DIR.mkdir(parents=True, exist_ok=True)
+    tasks = [t for t in TASKS + ["all"] if (t, LC_SIGNALS[0]) in agg]
+    if not tasks:
+        return
+    ncol = 4
+    nrow = (len(tasks) + ncol - 1) // ncol
+    fig, axes = plt.subplots(nrow, ncol, figsize=(16, 3.8 * nrow), dpi=150, squeeze=False)
+    for ax, task in zip(axes.flat, tasks):
+        _style(ax)
+        for mode in LC_SIGNALS:
+            color, ls = LC_STYLE[mode]
+            a = agg.get((task, mode))
+            if not a:
+                continue
+            xs = [h for h in hs if not math.isnan(a["curve"].get(h, math.nan))]
+            ax.plot(xs, [a["curve"][h] for h in xs], ls, marker="o", ms=4, color=color, lw=1.6, label=LABEL[mode])
+        a = agg[(task, LC_SIGNALS[0])]
+        for k, c, ls in (("tl", "#c2410c", ":"), ("sc", "#4338ca", "-.")):
+            if not math.isnan(a[k]):
+                ax.axhline(a[k], color=c, ls=ls, lw=1.2, label={"tl": "token_logprobs (same tests)",
+                                                                  "sc": "self_consistency (same tests)"}[k])
+        ax.axhline(0.5, color=INK_2, lw=0.6, alpha=0.5)
+        ax.set_title(task if task != "all" else "all cells (mean)", fontsize=10, color=INK, loc="left")
+        ax.set_xlabel("labelled past items (same task & model)", fontsize=8, color=INK)
+        ax.set_ylabel("mean AUROC", fontsize=8, color=INK)
+    for ax in list(axes.flat)[len(tasks):]:
+        ax.axis("off")
+    h, lab = [], []
+    for ax in axes.flat:
+        for hh, ll in zip(*ax.get_legend_handles_labels()):
+            if ll not in lab:
+                h.append(hh)
+                lab.append(ll)
+    fig.legend(h, lab, loc="lower center", ncol=4, fontsize=8, frameon=False)
+    fig.suptitle("kNN history confidence: AUROC vs number of labelled past items (mean over models)",
+                 fontsize=10, color=INK)
+    fig.tight_layout(rect=(0, 0.06, 1, 0.96))
+    fig.savefig(FIG_DIR / "knn_learning_curve.png")
+    plt.close(fig)
 
 
 def frontier(cells: dict, stacked: dict, flat: list[dict]) -> str:
@@ -1126,11 +1999,21 @@ def frontier(cells: dict, stacked: dict, flat: list[dict]) -> str:
                 xc = xmodel_cost(cells, c, which)
                 return pm["auroc"], pm["cov95"], xc["usd"], xc["calls"]
             add(LABEL[f], "xmodel", g)
+        for f in ("knn_in", "knn_ia", "knnx_in"):  # history signals: the VN answer call + a local embedding
+            def g(c, f=f):
+                if f not in c.feats or coverage(c, f) < MIN_COVERAGE:
+                    return None
+                pm = U.point_metrics(c.conf(f), c.correct)
+                mc = method_cost(c, "verbalized_numeric")
+                return None if mc is None else (pm["auroc"], pm["cov95"], mc["usd"], mc["calls"])
+            add(LABEL[f], "history", g)
         for scheme in ("within", "loto"):
             for tier in TIERS:
                 if tier == "T0-1call" and scheme == "loto":
                     continue  # identical to within (one feature, nothing fitted)
                 def g(c, scheme=scheme, tier=tier):
+                    if (scheme, tier, c.model, c.task) not in stacked:
+                        return None
                     pm = U.point_metrics(stacked[(scheme, tier, c.model, c.task)], c.correct)
                     tc = tier_cost(cells, c, tier)
                     return pm["auroc"], pm["cov95"], tc["usd"], tc["calls"]
@@ -1146,7 +2029,7 @@ def frontier(cells: dict, stacked: dict, flat: list[dict]) -> str:
         for p in sorted(pts, key=lambda p: p["usd"]):
             out.append(f"| {p['name']} | {p['n']} | ${p['usd']:.3f} | {p['calls']:.2f} | {f3(p['auroc'])} | "
                        f"{pc(p['cov95'])} | {'yes' if p['dominated'] else '**frontier**'} |")
-    names = sorted({p["name"] for pts in allpts.values() for p in pts if p["kind"] in ("single", "xmodel")})
+    names = sorted({p["name"] for pts in allpts.values() for p in pts if p["kind"] in ("single", "xmodel", "history")})
     out.append("\n### How often each single / cross-model signal is dominated (over tasks)\n")
     out.append("| signal | dominated in | tasks where dominated |")
     out.append("|---|---|---|")
@@ -1183,6 +2066,9 @@ def plot_frontier(allpts: dict[str, list[dict]]) -> None:
                 vote = "vote" in p["name"]
                 ax.plot(p["usd"], p["auroc"], "D", ms=8, color=xcolor, mfc="white" if vote else xcolor, mew=1.5,
                         zorder=3, label=p["name"])
+            elif p["kind"] == "history":
+                hc = {"kNN (input)": "#1f7a5c", "kNN (input+answer)": "#5bb592"}.get(p["name"], "#a3d4bf")
+                ax.plot(p["usd"], p["auroc"], "^", ms=8, color=hc, mec="white", mew=1.0, zorder=3, label=p["name"])
             else:
                 within = p["kind"] == "stack-within"
                 ax.plot(p["usd"], p["auroc"], "s", ms=7, color=INK, mfc=INK if within else "white", mew=1.5,
@@ -1230,21 +2116,36 @@ def write_csv(path: Path, rows: list[dict]) -> None:
 def main(argv: Sequence[str] | None = None) -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--b", type=int, default=U.B_DEFAULT, help="bootstrap resamples")
+    ap.add_argument("--embed-model", default=None, help="local sentence-embedding model for the kNN signals "
+                                                         "(default: analysis.knn.DEFAULT_MODEL)")
+    ap.add_argument("--no-knn", action="store_true", help="skip the nearest-neighbour history signals")
     args = ap.parse_args(argv)
     t0 = time.time()
     sel, preds = load()
     cells = build_cells(sel, preds)
-    print(f"{len(cells)} cells built ({time.time() - t0:.0f}s)")
+    print(f"{len(cells)} cells built ({time.time() - t0:.0f}s); tasks: {', '.join(TASKS)}")
+    knn_info = None
+    if not args.no_knn:
+        from analysis import knn as K
+        emb = K.CachedEmbedder(args.embed_model or K.DEFAULT_MODEL)
+        knn_info = {"model": emb.model_name, **attach_knn(cells, emb)}
+        print(f"kNN signals attached ({time.time() - t0:.0f}s): {knn_info}")
     stacked = run_stacking(cells)
     print(f"stacking done ({time.time() - t0:.0f}s)")
     agree_rows: list[dict] = []
     stack_rows: list[dict] = []
     front_rows: list[dict] = []
+    knn_rows: list[dict] = []
+    knn_md = []
+    if knn_info:
+        knn_md = [section_knn(cells, args.b, knn_rows, knn_info), section_learning(cells, knn_rows)]
+        print(f"kNN sections done ({time.time() - t0:.0f}s)")
     md = ["# Cheap vs expensive confidence: cross-model agreement and stacking\n",
           "Generated by `python -m analysis.stacking` from `results/` and the code exec caches (no API calls, "
           "no code executed). See the module docstring for definitions.\n",
           section_setup(cells, sel), section_agreement(cells, args.b, agree_rows),
-          section_stacking(cells, stacked, args.b, stack_rows), frontier(cells, stacked, front_rows),
+          section_stacking(cells, stacked, args.b, stack_rows, knn_rows), frontier(cells, stacked, front_rows), *knn_md,
+          section_single_native(cells, sel, preds, knn_rows),
           "## Caveats\n\n"
           "- † BFCL single-turn has only a handful of wrong calls per model (see the err column); its AUROCs and "
           "differences are very noisy and the row is being replaced by multi-turn BFCL.\n"
@@ -1262,7 +2163,10 @@ def main(argv: Sequence[str] | None = None) -> None:
     write_csv(PAPER_DIR / "stacking.csv", stack_rows)
     write_csv(PAPER_DIR / "stacking_agreement.csv", agree_rows)
     write_csv(PAPER_DIR / "stacking_frontier.csv", front_rows)
-    print(f"wrote paper/stacking.md, stacking.csv, stacking_agreement.csv, stacking_frontier.csv, "
+    if knn_rows:
+        write_csv(PAPER_DIR / "stacking_knn.csv", knn_rows)
+    print(f"wrote reports/stacking.md, stacking.csv, stacking_agreement.csv, stacking_frontier.csv"
+          f"{', stacking_knn.csv, figures/knn_learning_curve.png' if knn_rows else ''}, "
           f"figures/stacking_frontier.png ({time.time() - t0:.0f}s)")
 
 

@@ -1,4 +1,4 @@
-"""Cost estimate for the third held-out test (paper/heldout3_plan.md). No API calls; reads results/ only.
+"""Cost estimate for the third held-out test (preregistration/heldout3_plan.md). No API calls; reads results/ only.
 
     python -m analysis.heldout3_costs
 
@@ -27,7 +27,7 @@ N = dict(W3.N_PLAN)
 assert list(N) == H3.HELDOUT3
 PLAN = {m: v for m, v in C2.PLAN.items() if m != H2.OPUS}    # 6 models, no Opus
 BASIS = H2.EXISTING9 + H2.HELDOUT2
-TEST2_ESTIMATE = 41.47       # paper/heldout2_plan.md section 3 (no Opus)
+TEST2_ESTIMATE = 41.47       # preregistration/heldout2_plan.md section 3 (no Opus)
 
 
 def usage_frame(tasks=BASIS) -> pd.DataFrame:

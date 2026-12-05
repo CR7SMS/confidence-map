@@ -13,7 +13,7 @@ from typing import Any
 from models import ModelClient
 from tasks import Item, Task
 
-from .base import ConfidenceMethod, MethodResult, extract_json_object, sum_usage
+from .base import ConfidenceMethod, MethodResult, extract_json_object, sum_usage, norm
 
 LEVELS = {"high": 0.9, "medium": 0.6, "low": 0.3}
 
@@ -77,7 +77,7 @@ class VerbalizedCategorical(ConfidenceMethod):
         conf, level, err = parse_level(level_raw)
         if err:
             errors.append(err)
-        answer = task.normalize_answer(raw_answer)
+        answer = norm(task, raw_answer, item)
         if raw_answer is None:
             errors.append("answer missing")
         elif answer is None:
