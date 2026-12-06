@@ -29,11 +29,6 @@ paper/
 archive/
 batch_state/
 results_smoke/
-
-# 180 MB, over GitHub's 100 MB limit; the analysis scripts need it, so share it
-# separately (Git LFS or a release asset) until a long-term home is decided
-results/predictions.parquet
-
 # cache/ (raw model responses; ~590 files, ~460 MB in total, laid out as
 # cache/<task>/<task>__<method>__<model>.jsonl plus the *_exec/ code-execution
 # caches), results/ (predictions.parquet + runs.csv) and paper/ are committed on

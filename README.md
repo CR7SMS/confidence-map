@@ -38,7 +38,7 @@ robustness checks: [`reports/heldout3_resample.md`](reports/heldout3_resample.md
 | `models/` | API clients (OpenAI, Anthropic, Gemini, OpenAI-compatible hosts such as DeepInfra). |
 | `tasks/` | Dataset loaders and answer checkers. Public datasets only, downloaded on first use into `data/` (gitignored). |
 | `cache/` | Raw model responses, so every result can be rebuilt without calling an API again. |
-| `results/` | `runs.csv` (one row per run) and `predictions.parquet` (one row per item; not in git, see below). |
+| `results/` | `runs.csv` (one row per run) and `predictions.parquet` (one row per item; stored with Git LFS, see below). |
 | `tests/` | Unit tests (`pytest`). |
 | `scripts/` | PowerShell batch scripts used to run the open-weight models. |
 
@@ -54,8 +54,9 @@ python -m venv .venv
 ```
 
 The analysis scripts read `results/predictions.parquet` and `cache/` and make no API
-calls. `predictions.parquet` (180 MB) is over GitHub's file limit, so it is shared
-separately; ask the authors for it. To run new models, put API keys in `.env`
+calls. `predictions.parquet` (180 MB) is stored with [Git LFS](https://git-lfs.com):
+run `git lfs install` once before cloning, or `git lfs pull` after, to get the real
+file instead of a small pointer. To run new models, put API keys in `.env`
 (gitignored: `OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GOOGLE_API_KEY`,
 `DEEPINFRA_API_KEY`) and use `python -m harness.run --task <task> --method <method> --model <model> --n <n>`.
 
